@@ -1,6 +1,8 @@
 /* =========================================
-    SOMADEVI ANGKOR HOTEL & SPA
-    NEW YEAR 2027 FIREWORKS
+   SOMADEVI ANGKOR HOTEL & SPA
+   NEW YEAR 2027 FIREWORKS
+   V4 — VIBRANT LUXURY COLORS
+   (text rocket + HAPPY NEW YEAR 2027 restored)
 ========================================= */
 
 let fw = {
@@ -20,73 +22,122 @@ let fw = {
     nextLaunch: 0,
     lastVolley: 0,
 
-    flash: 0,
-    flashHue: "#ffaa00",
-
-    rate: 1,
-    max: 10000,
-    g: 1,
+    maxSparks: 3600,
+    maxRockets: 28,
 
     openingPhase: true,
-    openingTimer: null,
-
     openingTimers: [],
 
-    // Faster show after text appears
-    fastMode: false
+    dpr: 1
 };
 
 
 /* =========================================
-   FIREWORK SETTINGS
+   SETTINGS
 ========================================= */
 
-let SIZE = 1.6;
-
-/* Timing for the opening showpiece (ms) */
-const ROCKET_ARRIVE_PAUSE_MS = 120;   // tiny beat, almost instant
-const BOOM_TO_TEXT_MS        = 0;     // text appears the instant the rocket breaks
-
-/* Opening show: number of staggered rockets fired alongside the text rocket */
-const OPENING_ROCKETS = 10;
-const OPENING_STAGGER_MS = 180;
-
-
-/* =========================================
-   COLOR PALETTES
-========================================= */
+/* Tiny pause between the text rocket arriving and the text appearing (ms) */
+const TEXT_ROCKET_PAUSE_MS = 120;
 
 const PALETTES = [
-
-    { name: "red",     core: "#FFFFFF", mid: "#FF2020", tail: "#FF8C00" },
-    { name: "green",   core: "#FFFFFF", mid: "#00FF55", tail: "#FFD700" },
-    { name: "blue",    core: "#FFFFFF", mid: "#1E90FF", tail: "#8A2BE2" },
-    { name: "gold",    core: "#FFFFFF", mid: "#FFD700", tail: "#B8860B" },
-    { name: "purple",  core: "#FFFFFF", mid: "#BA55D3", tail: "#FF1493" },
-    { name: "silver",  core: "#FFFFFF", mid: "#E0E0E0", tail: "#808080" },
-    { name: "crackle", core: "#FFFFFF", mid: "#FFE4B5", tail: "#FF4500" },
-    { name: "aqua",    core: "#FFFFFF", mid: "#00FFFF", tail: "#00CED1" },
-    { name: "magenta", core: "#FFFFFF", mid: "#FF00FF", tail: "#8B008B" },
-    { name: "orange",  core: "#FFFFFF", mid: "#FF8C00", tail: "#8B0000" }
+    {
+        name: "gold",
+        hot: "#FFE58A",
+        core: "#FFC52E",
+        mid: "#FF9500",
+        tail: "#A83F00"
+    },
+    {
+        name: "red",
+        hot: "#FF7777",
+        core: "#FF2020",
+        mid: "#D90035",
+        tail: "#690018"
+    },
+    {
+        name: "blue",
+        hot: "#8FC5FF",
+        core: "#2585FF",
+        mid: "#1745D5",
+        tail: "#10165F"
+    },
+    {
+        name: "purple",
+        hot: "#D6A0FF",
+        core: "#A044FF",
+        mid: "#7620D5",
+        tail: "#39005F"
+    },
+    {
+        name: "emerald",
+        hot: "#8AFFB2",
+        core: "#20E875",
+        mid: "#00A94D",
+        tail: "#004C27"
+    },
+    {
+        name: "aqua",
+        hot: "#80FFFF",
+        core: "#00DDEB",
+        mid: "#008FAF",
+        tail: "#00445B"
+    },
+    {
+        name: "magenta",
+        hot: "#FF9BD8",
+        core: "#FF32B5",
+        mid: "#D00083",
+        tail: "#65003F"
+    },
+    {
+        name: "orange",
+        hot: "#FFC078",
+        core: "#FF801A",
+        mid: "#E34A00",
+        tail: "#782000"
+    }
 ];
 
+const PAL = {};
 
-/* =========================================
-   RANDOM HELPERS
-========================================= */
+PALETTES.forEach(p => {
+    PAL[p.name] = p;
+});
 
-function rand(a, b) { return a + Math.random() * (b - a); }
+const rand = (a, b) => a + Math.random() * (b - a);
 
-function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 function pickDifferent(avoid = []) {
-    let available = PALETTES.filter(p => !avoid.some(a => a.name === p.name));
+    let available = PALETTES.filter(
+        p => !avoid.some(a => a.name === p.name)
+    );
+
     return pick(available.length ? available : PALETTES);
 }
 
 function rgba(hex, alpha) {
-    let n = parseInt(hex.replace("#", ""), 16);
+    let n = parseInt(hex.slice(1), 16);
+
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+function lerpHex(a, b, t) {
+    t = Math.max(0, Math.min(1, t));
+
+    const na = parseInt(a.slice(1), 16);
+    const nb = parseInt(b.slice(1), 16);
+
+    const r = ((na >> 16) & 255) +
+        (((nb >> 16 & 255) - (na >> 16 & 255)) * t);
+
+    const g = ((na >> 8) & 255) +
+        (((nb >> 8 & 255) - (na >> 8 & 255)) * t);
+
+    const bl = (na & 255) +
+        (((nb & 255) - (na & 255)) * t);
+
+    return `rgb(${r | 0},${g | 0},${bl | 0})`;
 }
 
 
@@ -97,85 +148,110 @@ function rgba(hex, alpha) {
 function resizeFireworks() {
     if (!fw.canvas || !fw.ctx) return;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
     fw.w = window.innerWidth;
     fw.h = window.innerHeight;
 
-    fw.rate = fw.w < 600 ? 1.2 : 1;
-    fw.max = fw.w < 600 ? 5000 : 10000;
-    fw.g = Math.max(0.7, Math.min(1.4, fw.h / 800));
+    fw.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    fw.canvas.width = Math.floor(fw.w * dpr);
-    fw.canvas.height = Math.floor(fw.h * dpr);
+    fw.canvas.width = Math.floor(fw.w * fw.dpr);
+    fw.canvas.height = Math.floor(fw.h * fw.dpr);
 
-    fw.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fw.ctx.setTransform(
+        fw.dpr, 0, 0,
+        fw.dpr, 0, 0
+    );
+
+    fw.ctx.lineCap = "round";
 }
 
 
 /* =========================================
-   SHELL TYPES
+   GLOW SPRITES
 ========================================= */
 
-function makeShell() {
-    let types = [
-        "peony", "peony",
-        "chrysanthemum", "chrysanthemum",
-        "willow", "palm", "ring",
-        "twoTone", "twoTone",
-        "multi", "crackle"
-    ];
+const glowCache = {};
 
-    let p1 = pick(PALETTES);
-    let p2 = pickDifferent([p1]);
-    let p3 = pickDifferent([p1, p2]);
+function getGlowSprite(color) {
+    if (glowCache[color]) return glowCache[color];
 
-    return { type: pick(types), p1, p2, p3, scale: rand(0.85, 1.4) };
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 64;
+    canvas.height = 64;
+
+    const ctx = canvas.getContext("2d");
+
+    const gradient = ctx.createRadialGradient(
+        32, 32, 0,
+        32, 32, 32
+    );
+
+    gradient.addColorStop(0, rgba(color, 0.55));
+    gradient.addColorStop(0.35, rgba(color, 0.20));
+    gradient.addColorStop(1, rgba(color, 0));
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+
+    glowCache[color] = canvas;
+
+    return canvas;
 }
 
+function addGlow(x, y, radius, color) {
+    if (fw.glows.length >= 8) return;
 
-/* =========================================
-   ROCKET LAUNCH
-========================================= */
-
-function launchRocket(x, opts = {}) {
-    if (fw.rockets.length >= 45) return;
-
-    fw.rockets.push({
-        x: x ?? fw.w * rand(0.1, 0.9),
-        y: fw.h + 10,
-        vx: rand(-0.4, 0.4),
-        vy: -fw.h * rand(0.017, 0.023),
-        targetY: fw.h * rand(0.1, 0.4),
-        shell: opts.shell || makeShell(),
-        isTextRocket: false
+    fw.glows.push({
+        x,
+        y,
+        radius,
+        color,
+        life: 1
     });
 }
 
 
 /* =========================================
    ADD SPARK
+   options.force = true lets important sparks
+   (the text) ignore the normal spark limit
 ========================================= */
 
-function addSpark(x, y, vx, vy, o = {}) {
-    if (fw.sparks.length >= fw.max) return;
+function addSpark(x, y, vx, vy, options = {}) {
+    if (options.force) {
+        // text sparks may go a little over the limit, but never unlimited
+        if (fw.sparks.length >= fw.maxSparks + 900) return;
+    } else if (fw.sparks.length >= fw.maxSparks) {
+        return;
+    }
 
     fw.sparks.push({
-        x, y,
-        px: x, py: y,
-        vx, vy,
-        cCore: o.cCore || "#FFFFFF",
-        cMid: o.cMid || "#FFD700",
-        cTail: o.cTail || "#FF8C00",
+        x,
+        y,
+
+        px: x,
+        py: y,
+
+        vx,
+        vy,
+
+        hot: options.hot || "#FFE58A",
+        core: options.core || "#FFC52E",
+        mid: options.mid || "#FF9500",
+        tail: options.tail || "#A83F00",
+
+        color: options.core || "#FFC52E",
+
         life: 1,
-        decay: o.decay || 0.012,
-        drag: o.drag ?? 0.972,
-        grav: o.grav ?? 0.05,
-        size: o.size || 2,
-        twinkle: !!o.twinkle,
-        pop: !!o.pop,
-        col: o.cMid || "#FFD700",
-        a: 1
+        decay: options.decay || 0.012,
+
+        drag: options.drag ?? 0.975,
+        gravity: options.gravity ?? 0.045,
+
+        size: options.size || 2,
+
+        twinkle: options.twinkle || false,
+        phase: Math.random() * Math.PI * 2
     });
 }
 
@@ -185,131 +261,143 @@ function addSpark(x, y, vx, vy, o = {}) {
 ========================================= */
 
 function spherePoint() {
-    let th = Math.random() * Math.PI * 2;
-    let ph = Math.acos(rand(-1, 1));
+    const angle = Math.random() * Math.PI * 2;
+    const vertical = rand(-1, 1);
+
+    const radius = Math.sqrt(1 - vertical * vertical);
+
     return {
-        x: Math.sin(ph) * Math.cos(th),
-        y: Math.sin(ph) * Math.sin(th)
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius
     };
 }
 
 
 /* =========================================
-   GLOW EFFECT
+   FIREWORK SHELL
 ========================================= */
 
-function addGlow(x, y, radius, color) {
-    if (fw.glows.length >= 35) return;
-    fw.glows.push({ x, y, r: radius, life: 1, color });
+function makeShell() {
+    const types = [
+        "peony",
+        "peony",
+        "chrysanthemum",
+        "ring",
+        "willow",
+        "palm",
+        "twoTone",
+        "multi"
+    ];
+
+    const p1 = pickDifferent([]);
+    const p2 = pickDifferent([p1]);
+    const p3 = pickDifferent([p1, p2]);
+
+    return {
+        type: pick(types),
+        p1,
+        p2,
+        p3,
+        scale: rand(0.85, 1.2)
+    };
 }
 
 
 /* =========================================
-   TEXT EXPLOSION
+   ROCKET LAUNCH
 ========================================= */
 
-function explodeText() {
-    let text = "HAPPY NEW YEAR 2027";
+function launchRocket(x, shell = null, options = {}) {
+    if (fw.rockets.length >= fw.maxRockets) return;
 
-    let offCanvas = document.createElement("canvas");
-    offCanvas.width = fw.w;
-    offCanvas.height = fw.h;
+    fw.rockets.push({
+        x: x ?? rand(fw.w * 0.12, fw.w * 0.88),
+        y: fw.h + 10,
 
-    let oCtx = offCanvas.getContext("2d");
-    if (!oCtx) return;
+        vx: rand(-0.3, 0.3),
+        vy: -rand(fw.h * 0.017, fw.h * 0.023),
 
-    let fontSize = Math.min(fw.w * 0.08, fw.h * 0.15, 140);
+        targetY: options.targetY ?? rand(fw.h * 0.12, fw.h * 0.42),
 
-    oCtx.font = `bold ${fontSize}px "Cormorant Garamond", Georgia, serif`;
-    oCtx.textAlign = "center";
-    oCtx.textBaseline = "middle";
-    oCtx.fillStyle = "#FFFFFF";
-    oCtx.fillText(text, fw.w / 2, fw.h * 0.45);
+        wobble: rand(0, Math.PI * 2),
 
-    let imgData = oCtx.getImageData(0, 0, fw.w, fw.h).data;
+        shell: shell || makeShell(),
 
-    let points = [];
-    let step = Math.max(5, Math.floor(fontSize / 13));
-    let maxTextParticles = Math.min(Math.floor(fw.max * 0.3), 1800);
+        isTextRocket: false
+    });
+}
 
-    for (let y = 0; y < fw.h; y += step) {
-        for (let x = 0; x < fw.w; x += step) {
-            let index = (y * fw.w + x) * 4;
-            if (imgData[index + 3] > 128) points.push({ x, y });
+
+/* =========================================
+   ROCKET TRAIL
+========================================= */
+
+function rocketTrail(r) {
+    const p = PAL.gold;
+
+    addSpark(
+        r.x,
+        r.y,
+        rand(-0.2, 0.2),
+        rand(0.7, 1.5),
+        {
+            hot: p.hot,
+            core: p.core,
+            mid: p.mid,
+            tail: p.tail,
+
+            decay: 0.045,
+            drag: 0.88,
+            gravity: 0.03,
+            size: 2.5
         }
-    }
-
-    if (points.length > maxTextParticles) {
-        let interval = Math.ceil(points.length / maxTextParticles);
-        points = points.filter((_, i) => i % interval === 0);
-    }
-
-    let startX = fw.w / 2;
-    let startY = fw.h * 0.45;
-
-    let textPals = [PALETTES[3], PALETTES[5], PALETTES[4]];
-
-    for (let p of points) {
-        let pal = pick(textPals);
-        let vx = (p.x - startX) * rand(0.12, 0.16);
-        let vy = (p.y - startY) * rand(0.12, 0.16);
-
-        addSpark(startX, startY, vx, vy, {
-            cCore: pal.core,
-            cMid: pal.mid,
-            cTail: pal.tail,
-            decay: rand(0.008, 0.012),
-            drag: 0.94,
-            grav: 0.02,
-            size: 2.5,
-            twinkle: true
-        });
-    }
-
-    fw.flash = 0.65;
-    fw.flashHue = "#FFFFFF";
-
-    addGlow(startX, startY, fw.w * 0.4, "#FFD700");
+    );
 }
 
 
 /* =========================================
-   TEXT ROCKET TRAIL
+   TEXT ROCKET TRAIL (thick golden trail)
 ========================================= */
 
 function textRocketTrail(r) {
-    addSpark(r.x, r.y, rand(-0.2, 0.2), rand(0.8, 1.8), {
-        cCore: "#FFFFFF",
-        cMid: "#FFE066",
-        cTail: "#FF6600",
-        decay: rand(0.03, 0.05),
-        drag: 0.86,
-        size: 4.2
-    });
+    const p = PAL.gold;
 
-    addSpark(r.x, r.y, rand(-0.1, 0.1), rand(1.2, 2.2), {
-        cCore: "#FFFFFF",
-        cMid: "#FFD700",
-        cTail: "#FF4500",
-        decay: rand(0.04, 0.06),
-        drag: 0.9,
-        size: 3
-    });
+    addSpark(
+        r.x,
+        r.y,
+        rand(-0.2, 0.2),
+        rand(0.8, 1.8),
+        {
+            hot: p.hot,
+            core: p.core,
+            mid: p.mid,
+            tail: p.tail,
 
-    for (let k = 0; k < 3; k++) {
-        let side = Math.random() < 0.5 ? -1 : 1;
+            decay: rand(0.03, 0.05),
+            drag: 0.86,
+            gravity: 0.03,
+            size: 4
+        }
+    );
+
+    for (let k = 0; k < 2; k++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+
         addSpark(
             r.x + side * rand(3, 10),
             r.y + rand(0, 6),
             side * rand(0.6, 2.0),
             rand(0.6, 1.8),
             {
-                cCore: "#FFE066",
-                cMid: "#FFD700",
-                cTail: "#B8860B",
+                hot: p.hot,
+                core: p.core,
+                mid: p.mid,
+                tail: p.tail,
+
                 decay: rand(0.05, 0.1),
                 drag: 0.88,
-                size: 2.2,
+                gravity: 0.03,
+                size: 2.4,
                 twinkle: true
             }
         );
@@ -318,44 +406,85 @@ function textRocketTrail(r) {
 
 
 /* =========================================
-   TEXT ROCKET BOOM
+   TEXT ROCKET BOOM (golden burst before the text)
 ========================================= */
 
 function textRocketBoom(x, y) {
-    fw.flash = 0.35;
-    fw.flashHue = "#FFD700";
+    const p = PAL.gold;
+    const small = fw.w < 600;
 
-    addGlow(x, y, fw.w * 0.28, "#FFD700");
-    addGlow(x, y, fw.w * 0.16, "#FFFFFF");
+    addGlow(x, y, fw.w * 0.12, p.mid);
 
-    for (let i = 0; i < 18; i++) {
-        let a = Math.random() * Math.PI * 2;
-        let sp = rand(6, 12);
+    // quick burst
+    for (let i = 0; i < 16; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = rand(5, 10);
+
         addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
-            cCore: "#FFFFFF",
-            cMid: "#FFF4CC",
-            cTail: "#FFD700",
+            hot: p.hot,
+            core: p.core,
+            mid: p.mid,
+            tail: p.tail,
+
             decay: rand(0.06, 0.1),
             drag: 0.86,
-            grav: 0.02,
-            size: 3.5
+            gravity: 0.02,
+            size: 3,
+            force: true
         });
     }
 
-    let n = fw.w < 600 ? 60 : 95;
+    // golden ring
+    const n = small ? 40 : 70;
+
     for (let i = 0; i < n; i++) {
-        let a = (i / n) * Math.PI * 2;
-        let sp = rand(4.5, 7);
+        const a = (i / n) * Math.PI * 2;
+        const sp = rand(4, 6.5);
+
         addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
-            cCore: "#FFFFFF",
-            cMid: "#FFD700",
-            cTail: "#FF8C00",
+            hot: p.hot,
+            core: p.core,
+            mid: p.mid,
+            tail: p.tail,
+
             decay: rand(0.025, 0.04),
             drag: 0.9,
-            grav: 0.01,
-            size: 3,
-            twinkle: true
+            gravity: 0.01,
+            size: 2.6,
+            twinkle: true,
+            force: true
         });
+    }
+}
+
+
+/* =========================================
+   PISTIL
+========================================= */
+
+function pistil(x, y, speed, palette, count) {
+    for (let i = 0; i < count; i++) {
+        const p = spherePoint();
+
+        const velocity = speed * rand(0.15, 0.35);
+
+        addSpark(
+            x,
+            y,
+            p.x * velocity,
+            p.y * velocity,
+            {
+                hot: palette.hot,
+                core: palette.core,
+                mid: palette.mid,
+                tail: palette.tail,
+
+                decay: rand(0.012, 0.018),
+                drag: 0.96,
+                gravity: 0.04,
+                size: 2
+            }
+        );
     }
 }
 
@@ -364,411 +493,470 @@ function textRocketBoom(x, y) {
    FIREWORK EXPLOSION
 ========================================= */
 
-function explode(x, y, sh) {
-    let small = fw.w < 600;
-    let base = Math.min(fw.w, fw.h) * 0.0085 * sh.scale;
-    let n, i, p;
+function explode(x, y, shell) {
+    const small = fw.w < 600;
 
-    fw.flash = 0.035;
-    fw.flashHue = sh.p1.core;
+    const base = Math.min(fw.w, fw.h) *
+        0.008 * shell.scale;
 
-    addGlow(x, y, base * 35, sh.p1.mid);
+    const burst = base * 1.5;
 
+    const count = small ? 90 : 145;
 
-    /* GOLDEN WILLOW */
-    if (sh.type === "willow") {
-        n = Math.round((small ? 80 : 115) * SIZE);
-        let wp = pick([PALETTES[3], PALETTES[5]]);
+    const p1 = shell.p1;
+    const p2 = shell.p2;
+    const p3 = shell.p3;
 
-        for (i = 0; i < n; i++) {
-            p = spherePoint();
-            let sp = base * rand(0.7, 1);
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: wp.core, cMid: wp.mid, cTail: wp.tail,
-                decay: rand(0.0035, 0.006),
-                drag: 0.986,
-                grav: 0.09,
-                size: 2.6,
-                twinkle: true
-            });
+    // Subtle colored glow
+    addGlow(x, y, base * 15, p1.mid);
+
+    if (shell.type === "willow") {
+        for (let i = 0; i < count; i++) {
+            const p = spherePoint();
+
+            const speed = base * rand(0.7, 1);
+
+            addSpark(
+                x, y,
+                p.x * speed,
+                p.y * speed,
+                {
+                    hot: p1.hot,
+                    core: p1.core,
+                    mid: p1.mid,
+                    tail: p1.tail,
+
+                    decay: rand(0.005, 0.008),
+                    drag: 0.986,
+                    gravity: 0.08,
+                    size: 2.3,
+                    twinkle: true
+                }
+            );
         }
+
+        return;
     }
 
-    /* PALM */
-    else if (sh.type === "palm") {
-        let arms = small ? 6 : 8;
-        let off = rand(0, Math.PI * 2);
+    if (shell.type === "ring") {
+        const n = small ? 65 : 100;
+
+        const squash = rand(0.65, 1);
+
+        for (let i = 0; i < n; i++) {
+            const angle = Math.PI * 2 * i / n;
+
+            addSpark(
+                x, y,
+                Math.cos(angle) * burst,
+                Math.sin(angle) * burst * squash,
+                {
+                    hot: p1.hot,
+                    core: p1.core,
+                    mid: p1.mid,
+                    tail: p1.tail,
+
+                    decay: rand(0.009, 0.013),
+                    drag: 0.965,
+                    gravity: 0.035,
+                    size: 2.8
+                }
+            );
+        }
+
+        pistil(x, y, burst, p2, small ? 12 : 20);
+
+        return;
+    }
+
+    if (shell.type === "palm") {
+        const arms = small ? 7 : 9;
+        const steps = small ? 9 : 13;
+
+        const offset = rand(0, Math.PI * 2);
 
         for (let k = 0; k < arms; k++) {
-            let a = off + (k / arms) * Math.PI * 2 + rand(-0.12, 0.12);
-            let steps = small ? 9 : 13;
+            const angle = offset + k / arms * Math.PI * 2;
 
-            for (i = 0; i < steps; i++) {
-                let sp = base * (0.35 + 0.85 * (i / steps)) * rand(0.95, 1.05);
-                addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
-                    cCore: sh.p1.core, cMid: sh.p1.mid, cTail: sh.p1.tail,
-                    decay: rand(0.007, 0.01),
-                    drag: 0.975,
-                    grav: 0.06,
-                    size: 3.2,
-                    twinkle: i > steps * 0.6
+            for (let i = 0; i < steps; i++) {
+                const speed = base *
+                    (0.35 + 0.75 * i / steps);
+
+                addSpark(
+                    x, y,
+                    Math.cos(angle) * speed,
+                    Math.sin(angle) * speed,
+                    {
+                        hot: p1.hot,
+                        core: p1.core,
+                        mid: p1.mid,
+                        tail: p1.tail,
+
+                        decay: 0.008,
+                        drag: 0.975,
+                        gravity: 0.055,
+                        size: 3
+                    }
+                );
+            }
+        }
+
+        pistil(x, y, burst, p2, 15);
+
+        return;
+    }
+
+    if (shell.type === "twoTone") {
+        for (let i = 0; i < count * 2; i++) {
+            const p = spherePoint();
+
+            const inner = i < count;
+            const palette = inner ? p2 : p1;
+
+            const speed = burst * (inner ? 0.48 : 1);
+
+            addSpark(
+                x, y,
+                p.x * speed,
+                p.y * speed,
+                {
+                    hot: palette.hot,
+                    core: palette.core,
+                    mid: palette.mid,
+                    tail: palette.tail,
+
+                    decay: 0.012,
+                    drag: 0.96,
+                    gravity: 0.035,
+                    size: 2.8
+                }
+            );
+        }
+
+        return;
+    }
+
+    if (shell.type === "multi") {
+        const palettes = [p1, p2, p3];
+
+        for (let i = 0; i < count; i++) {
+            const p = spherePoint();
+            const palette = pick(palettes);
+
+            const speed = burst * rand(0.9, 1.05);
+
+            addSpark(
+                x, y,
+                p.x * speed,
+                p.y * speed,
+                {
+                    hot: palette.hot,
+                    core: palette.core,
+                    mid: palette.mid,
+                    tail: palette.tail,
+
+                    decay: 0.013,
+                    drag: 0.96,
+                    gravity: 0.035,
+                    size: 2.8,
+                    twinkle: true
+                }
+            );
+        }
+
+        return;
+    }
+
+    // Peony and chrysanthemum
+    for (let i = 0; i < count; i++) {
+        const p = spherePoint();
+
+        const speed = shell.type === "chrysanthemum"
+            ? base * 1.2
+            : burst * rand(0.9, 1.05);
+
+        addSpark(
+            x, y,
+            p.x * speed,
+            p.y * speed,
+            {
+                hot: p1.hot,
+                core: p1.core,
+                mid: p1.mid,
+                tail: p1.tail,
+
+                decay: rand(0.009, 0.014),
+                drag: 0.965,
+                gravity: 0.035,
+                size: 2.8,
+                twinkle: true
+            }
+        );
+    }
+
+    pistil(x, y, burst, p2, small ? 12 : 20);
+}
+
+
+/* =========================================
+   TEXT EXPLOSION
+========================================= */
+
+function explodeText() {
+    const narrow = fw.w < 600;
+
+    const lines = narrow
+        ? ["HAPPY NEW YEAR", "2027"]
+        : ["HAPPY NEW YEAR 2027"];
+
+    const fontSize = narrow
+        ? Math.min(fw.w * 0.095, fw.h * 0.08)
+        : Math.min(fw.w * 0.08, fw.h * 0.15, 140);
+
+    const lineHeight = fontSize * 1.25;
+    const padding = fontSize * 0.2;
+
+    const blockHeight = lines.length * lineHeight + padding * 2;
+
+    const centerX = fw.w / 2;
+    const centerY = fw.h * 0.45;
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.floor(fw.w);
+    canvas.height = Math.ceil(blockHeight);
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.font = `bold ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#FFC52E";
+
+    lines.forEach((line, i) => {
+        ctx.fillText(
+            line,
+            canvas.width / 2,
+            padding + lineHeight * (i + 0.5)
+        );
+    });
+
+    const pixels = ctx.getImageData(
+        0, 0,
+        canvas.width,
+        canvas.height
+    ).data;
+
+    const points = [];
+
+    const step = Math.max(5, Math.round(fontSize / 11));
+
+    for (let y = 0; y < canvas.height; y += step) {
+        for (let x = 0; x < canvas.width; x += step) {
+            const index = (y * canvas.width + x) * 4;
+
+            if (pixels[index + 3] > 128) {
+                points.push({
+                    x,
+                    y: centerY - blockHeight / 2 + y
                 });
             }
         }
-
-        let m = Math.round((small ? 14 : 22) * SIZE);
-        for (i = 0; i < m; i++) {
-            p = spherePoint();
-            let sp = base * 0.3 * rand(0.7, 1.1);
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: sh.p2.core, cMid: sh.p2.mid, cTail: sh.p2.tail,
-                decay: rand(0.012, 0.018),
-                size: 2.4
-            });
-        }
     }
 
-    /* RING */
-    else if (sh.type === "ring") {
-        n = Math.round((small ? 60 : 90) * SIZE);
-        let squash = rand(0.3, 1);
-        let tilt = rand(0, Math.PI);
-        let ct = Math.cos(tilt);
-        let st = Math.sin(tilt);
+    const interval = Math.max(
+        1,
+        Math.ceil(points.length / 650)
+    );
 
-        for (i = 0; i < n; i++) {
-            let a = Math.PI * 2 * i / n;
-            let ex = Math.cos(a) * base * 1.15;
-            let ey = Math.sin(a) * base * 1.15 * squash;
-            addSpark(x, y, ex * ct - ey * st, ex * st + ey * ct, {
-                cCore: sh.p1.core, cMid: sh.p1.mid, cTail: sh.p1.tail,
-                decay: rand(0.011, 0.015),
-                drag: 0.974,
-                size: 3
-            });
-        }
+    const colors = [
+        PAL.gold,
+        PAL.gold,
+        PAL.orange,
+        PAL.red
+    ];
 
-        let m = Math.round((small ? 16 : 26) * SIZE);
-        for (i = 0; i < m; i++) {
-            p = spherePoint();
-            let sp = base * 0.35 * rand(0.7, 1.1);
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: sh.p2.core, cMid: sh.p2.mid, cTail: sh.p2.tail,
-                decay: rand(0.012, 0.018),
-                size: 2.4
-            });
-        }
-    }
+    for (let i = 0; i < points.length; i += interval) {
+        const point = points[i];
+        const palette = pick(colors);
 
-    /* TWO-TONE */
-    else if (sh.type === "twoTone") {
-        n = Math.round((small ? 55 : 80) * SIZE);
+        const drag = 0.93;
+        const factor = (1 - drag) / drag;
 
-        for (i = 0; i < n * 2; i++) {
-            p = spherePoint();
-            let inner = i < n;
-            let sp = base * (inner ? 0.5 : 1) * rand(0.95, 1.05);
-            let pal = inner ? sh.p2 : sh.p1;
+        addSpark(
+            centerX,
+            centerY,
+            (point.x - centerX) * factor,
+            (point.y - centerY) * factor,
+            {
+                hot: palette.hot,
+                core: palette.core,
+                mid: palette.mid,
+                tail: palette.tail,
 
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: pal.core, cMid: pal.mid, cTail: pal.tail,
-                decay: rand(0.01, 0.014),
-                size: 3
-            });
-        }
-    }
-
-    /* MULTI */
-    else if (sh.type === "multi") {
-        n = Math.round((small ? 90 : 135) * SIZE);
-        let pals = [sh.p1, sh.p2, sh.p3];
-
-        for (i = 0; i < n; i++) {
-            p = spherePoint();
-            let sp = base * rand(0.92, 1.06);
-            let pal = pick(pals);
-
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: pal.core, cMid: pal.mid, cTail: pal.tail,
-                decay: rand(0.01, 0.015),
-                size: 3,
-                twinkle: true
-            });
-        }
-    }
-
-    /* CHRYSANTHEMUM */
-    else if (sh.type === "chrysanthemum") {
-        n = Math.round((small ? 100 : 150) * SIZE);
-
-        for (i = 0; i < n; i++) {
-            p = spherePoint();
-            let sp = base * rand(0.92, 1.08);
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: sh.p1.core, cMid: sh.p1.mid, cTail: sh.p2.mid,
                 decay: rand(0.006, 0.009),
-                drag: 0.979,
-                size: 2.8,
-                twinkle: true
-            });
-        }
+                drag,
+                gravity: 0.005,
+                size: 2.3,
+
+                // make sure the wish text is never cut off by the spark limit
+                force: true
+            }
+        );
     }
 
-    /* PEONY / CRACKLE */
-    else {
-        n = Math.round((small ? 85 : 125) * SIZE);
+    addGlow(centerX, centerY, fw.w * 0.12, PAL.gold.mid);
 
-        for (i = 0; i < n; i++) {
-            p = spherePoint();
-            let sp = base * rand(0.92, 1.06);
-            addSpark(x, y, p.x * sp, p.y * sp, {
-                cCore: sh.p1.core, cMid: sh.p1.mid, cTail: sh.p1.tail,
-                decay: rand(0.01, 0.016),
-                size: 3,
-                pop: sh.type === "crackle"
-            });
-        }
+    if (typeof window.onFireworksTextShown === "function") {
+        window.onFireworksTextShown();
     }
 }
 
 
 /* =========================================
-   CRACKLE EFFECT
-========================================= */
-
-function crackle(s) {
-    for (let k = 0; k < 3; k++) {
-        addSpark(s.x, s.y, rand(-2.2, 2.2), rand(-2.2, 2.2), {
-            cCore: "#FFFFFF",
-            cMid: "#FFE4B5",
-            cTail: "#FF4500",
-            decay: rand(0.1, 0.2),
-            drag: 0.85,
-            grav: 0,
-            size: 1.8
-        });
-    }
-}
-
-
-/* =========================================
-   OPENING SHOW — fireworks AND the golden text rocket
-   launch at the SAME time. Text appears the instant
-   the rocket breaks. Then the show speeds up.
+   OPENING SHOW
 ========================================= */
 
 function runOpeningShow() {
-    fw.openingTimers = [];
+    const centerX = fw.w / 2;
 
-    let cx = fw.w / 2;
+    // Golden opening effect
+    addGlow(centerX, fw.h, fw.w * 0.08, PAL.gold.mid);
 
-    // 1) Ground ignition under the text rocket
-    addGlow(cx, fw.h, fw.w * 0.14, "#FFD700");
+    for (let i = 0; i < 30; i++) {
+        const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05);
+        const speed = rand(3, 8);
 
-    for (let i = 0; i < 50; i++) {
-        let a = rand(-Math.PI * 0.95, -Math.PI * 0.05);
-        let sp = rand(4, 12);
-        addSpark(cx, fw.h, Math.cos(a) * sp, Math.sin(a) * sp, {
-            cCore: "#FFFFFF",
-            cMid: "#FFD700",
-            cTail: "#FF4500",
-            decay: rand(0.03, 0.06),
-            drag: 0.9,
-            grav: 0.18,
-            size: rand(2.5, 4.5),
-            twinkle: Math.random() < 0.4
-        });
+        addSpark(
+            centerX,
+            fw.h,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+            {
+                hot: PAL.gold.hot,
+                core: PAL.gold.core,
+                mid: PAL.gold.mid,
+                tail: PAL.gold.tail,
+
+                decay: rand(0.035, 0.055),
+                drag: 0.91,
+                gravity: 0.12,
+                size: 2.5
+            }
+        );
     }
 
-    // 2) Golden TEXT rocket launches NOW (same time as fireworks)
+    // Golden TEXT rocket - launches right now, together with the fireworks.
+    // When it reaches the top it breaks and the HAPPY NEW YEAR 2027 text appears.
     fw.rockets.push({
-        x: cx,
+        x: centerX,
         y: fw.h + 20,
+
         vx: 0,
-        vy: -fw.h * 0.05,
+        vy: -fw.h * 0.04,
+
         targetY: fw.h * 0.42,
-        isTextRocket: true,
-        arrived: false
+
+        wobble: 0,
+
+        shell: null,
+
+        isTextRocket: true
     });
 
-    // 3) Normal fireworks volley launches NOW, staggered slightly
-    //    so they don't all appear on top of each other
-    for (let k = 0; k < OPENING_ROCKETS; k++) {
-        let t = setTimeout(() => {
+    const count = fw.w < 600 ? 12 : 20;
+
+    for (let i = 0; i < count; i++) {
+        const timer = setTimeout(() => {
             if (!fw.running) return;
 
-            let side = k % 2 === 0 ? -1 : 1;
-            let frac = (Math.floor(k / 2) + 1) / (Math.ceil(OPENING_ROCKETS / 2) + 1);
-            let x = cx + side * fw.w * (0.10 + frac * 0.38);
-            x = Math.max(fw.w * 0.08, Math.min(fw.w * 0.92, x + rand(-30, 30)));
+            const side = i % 2 === 0 ? -1 : 1;
 
-            let types = ["peony", "chrysanthemum", "multi", "twoTone", "ring", "willow", "palm"];
-            let p1 = pick(PALETTES);
-            let p2 = pickDifferent([p1]);
-            let p3 = pickDifferent([p1, p2]);
-            let shell = {
-                type: pick(types),
-                p1, p2, p3,
-                scale: rand(1.0, 1.5)
-            };
+            const fraction =
+                (Math.floor(i / 2) + 1) /
+                (Math.ceil(count / 2) + 1);
 
-            launchRocket(x, { shell });
+            const x = centerX +
+                side * fw.w * (0.12 + fraction * 0.35);
 
-        }, k * OPENING_STAGGER_MS);
+            launchRocket(
+                x,
+                makeShell()
+            );
 
-        fw.openingTimers.push(t);
+        }, i * 90);
+
+        fw.openingTimers.push(timer);
     }
 
-    // 4) After a short beat, enable the fast continuous show
-    //    (this runs in parallel with the volley — feels much livelier)
-    let fastTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
         if (!fw.running) return;
-        fw.fastMode = true;
+
         fw.openingPhase = false;
         fw.lastVolley = performance.now();
         fw.nextLaunch = performance.now();
-    }, 1200);
 
-    fw.openingTimers.push(fastTimer);
+    }, 1600);
+
+    fw.openingTimers.push(timer);
 }
 
 
 /* =========================================
-   ANIMATION LOOP
+   DRAW ROCKETS
 ========================================= */
 
-function animateFireworks(now) {
-    if (!fw.running) return;
-
-    let ctx = fw.ctx;
-    let dt = Math.min(3, (now - fw.lastTime) / 16.67 || 1);
-    fw.lastTime = now;
-
-
-    /* FADE PREVIOUS FRAME */
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, 0.16 * dt)})`;
-    ctx.fillRect(0, 0, fw.w, fw.h);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
-
-
-    /* SKY FLASH */
-    if (fw.flash > 0.01) {
-        ctx.fillStyle = fw.flashHue;
-        ctx.globalAlpha = fw.flash;
-        ctx.fillRect(0, 0, fw.w, fw.h);
-        ctx.globalAlpha = 1;
-        fw.flash *= Math.pow(0.85, dt);
-    }
-
-
-    /* GLOW EFFECTS */
-    for (let g = fw.glows.length - 1; g >= 0; g--) {
-        let gl = fw.glows[g];
-
-        let grad = ctx.createRadialGradient(gl.x, gl.y, 0, gl.x, gl.y, gl.r);
-        grad.addColorStop(0, rgba(gl.color, 0.45 * gl.life));
-        grad.addColorStop(0.4, rgba(gl.color, 0.15 * gl.life));
-        grad.addColorStop(1, rgba(gl.color, 0));
-
-        ctx.fillStyle = grad;
-        ctx.globalAlpha = 1;
-        ctx.fillRect(gl.x - gl.r, gl.y - gl.r, gl.r * 2, gl.r * 2);
-
-        gl.life -= 0.07 * dt;
-        if (gl.life <= 0) fw.glows.splice(g, 1);
-    }
-
-
-    /* NORMAL FIREWORK LAUNCHES (during and after opening) */
-    if (!fw.openingPhase) {
-        // Faster spacing after the text appears
-        let baseGap = fw.fastMode ? 60 : 120;
-        let jitter = fw.fastMode ? 60 : 90;
-
-        if (now >= fw.nextLaunch) {
-            launchRocket();
-            fw.nextLaunch = now + rand(baseGap, baseGap + jitter) * fw.rate;
-        }
-
-        // Bigger volleys, more frequent when fast
-        let volleyGap = fw.fastMode ? 700 : 1400;
-        if (now - fw.lastVolley > volleyGap) {
-            fw.lastVolley = now;
-            let count = fw.w < 600 ? (fw.fastMode ? 8 : 6) : (fw.fastMode ? 14 : 10);
-
-            for (let v = 0; v < count; v++) {
-                let x = fw.w * (0.06 + (v / Math.max(1, count - 1)) * 0.88 + rand(-0.02, 0.02));
-                launchRocket(x);
-            }
-        }
-    }
-
-
-    /* =====================================
-       ROCKET ANIMATION
-    ===================================== */
+function drawRockets(dt) {
+    const ctx = fw.ctx;
 
     for (let i = fw.rockets.length - 1; i >= 0; i--) {
-        let r = fw.rockets[i];
+        const r = fw.rockets[i];
 
         r.x += r.vx * dt;
         r.y += r.vy * dt;
+
         r.vy *= Math.pow(0.992, dt);
 
+        /* ---------- GOLDEN TEXT ROCKET ---------- */
 
-        /* ROCKET TRAIL */
         if (r.isTextRocket) {
             textRocketTrail(r);
-        } else {
-            addSpark(r.x, r.y, rand(-0.3, 0.3), rand(0.5, 1.5), {
-                cCore: "#FFFFFF",
-                cMid: "#FFB347",
-                cTail: "#FF4500",
-                decay: rand(0.05, 0.08),
-                drag: 0.9,
-                size: 1.8
-            });
-        }
 
+            // pulsing golden halo
+            const pulse = 1 + Math.sin(performance.now() * 0.02) * 0.3;
+            const haloR = 22 * pulse;
 
-        /* ROCKET HEAD */
-        ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = 0.9;
+            ctx.drawImage(
+                getGlowSprite(PAL.gold.mid),
+                r.x - haloR,
+                r.y - haloR,
+                haloR * 2,
+                haloR * 2
+            );
 
-        if (r.isTextRocket) {
-            let pulse = 1 + Math.sin(now * 0.02) * 0.35;
-            let haloR = 22 * pulse;
-
-            let hg = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, haloR);
-            hg.addColorStop(0, "rgba(255,255,255,1)");
-            hg.addColorStop(0.3, "rgba(255,230,120,0.7)");
-            hg.addColorStop(0.7, "rgba(255,140,0,0.25)");
-            hg.addColorStop(1, "rgba(255,140,0,0)");
-
+            // bright golden core
             ctx.globalAlpha = 1;
-            ctx.fillStyle = hg;
+            ctx.fillStyle = PAL.gold.hot;
+
             ctx.beginPath();
-            ctx.arc(r.x, r.y, haloR, 0, Math.PI * 2);
+            ctx.arc(r.x, r.y, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = "#FFFFFF";
-            ctx.beginPath();
-            ctx.arc(r.x, r.y, 5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "rgba(255,248,200,1)";
+            // golden star cross
+            ctx.strokeStyle = PAL.gold.core;
             ctx.lineWidth = 2;
+
             ctx.beginPath();
-            ctx.moveTo(r.x - 14, r.y);
-            ctx.lineTo(r.x + 14, r.y);
-            ctx.moveTo(r.x, r.y - 14);
-            ctx.lineTo(r.x, r.y + 14);
+            ctx.moveTo(r.x - 13, r.y);
+            ctx.lineTo(r.x + 13, r.y);
+            ctx.moveTo(r.x, r.y - 13);
+            ctx.lineTo(r.x, r.y + 13);
             ctx.stroke();
 
             ctx.lineWidth = 1.2;
-            ctx.strokeStyle = "rgba(255,220,120,0.85)";
+            ctx.strokeStyle = PAL.gold.mid;
+
             ctx.beginPath();
             ctx.moveTo(r.x - 8, r.y - 8);
             ctx.lineTo(r.x + 8, r.y + 8);
@@ -776,147 +964,244 @@ function animateFireworks(now) {
             ctx.lineTo(r.x + 8, r.y - 8);
             ctx.stroke();
 
-        } else {
-            ctx.globalAlpha = 0.35;
-            ctx.fillStyle = "#FF8C00";
-            ctx.beginPath();
-            ctx.arc(r.x, r.y, 5, 0, Math.PI * 2);
-            ctx.fill();
+            // reached the top: boom, then the wish text
+            if (r.y <= r.targetY || r.vy > -1.5) {
+                fw.rockets.splice(i, 1);
 
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = "#FFFFFF";
-            ctx.beginPath();
-            ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-        }
+                const bx = r.x;
+                const by = r.y;
 
+                const timer = setTimeout(() => {
+                    if (!fw.running) return;
 
-        /* ============================================
-           ROCKET REACHES TARGET
-        ============================================ */
+                    textRocketBoom(bx, by);
+                    explodeText();
 
-        if (r.y <= r.targetY || r.vy > -1.5) {
+                }, TEXT_ROCKET_PAUSE_MS);
 
-            if (r.isTextRocket) {
-
-                if (!r.arrived) {
-                    r.arrived = true;
-                    fw.rockets.splice(i, 1);
-
-                    let bx = r.x;
-                    let by = r.y;
-
-                    // Tiny beat, then boom + text appear together
-                    setTimeout(() => {
-                        if (!fw.running) return;
-
-                        textRocketBoom(bx, by);
-
-                        // Text appears the INSTANT the rocket breaks
-                        if (BOOM_TO_TEXT_MS > 0) {
-                            setTimeout(() => {
-                                if (!fw.running) return;
-                                explodeText();
-                                if (typeof window.onFireworksTextShown === 'function') {
-                                    window.onFireworksTextShown();
-                                }
-                            }, BOOM_TO_TEXT_MS);
-                        } else {
-                            explodeText();
-                            if (typeof window.onFireworksTextShown === 'function') {
-                                window.onFireworksTextShown();
-                            }
-                        }
-
-                    }, ROCKET_ARRIVE_PAUSE_MS);
-                }
-
-                continue;
+                fw.openingTimers.push(timer);
             }
 
-            // Normal rocket — real firework explosion
+            continue;
+        }
+
+        /* ---------- NORMAL ROCKETS ---------- */
+
+        r.x += Math.sin(r.y * 0.05 + r.wobble) * 0.3 * dt;
+
+        rocketTrail(r);
+
+        // Colored rocket head
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = PAL.gold.core;
+
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
+
+        if (r.y <= r.targetY || r.vy > -1.5) {
             explode(r.x, r.y, r.shell);
+
             fw.rockets.splice(i, 1);
         }
     }
 
+    ctx.globalAlpha = 1;
+}
 
-    /* =====================================
-       SPARK PHYSICS
-    ===================================== */
 
-    for (let j = fw.sparks.length - 1; j >= 0; j--) {
-        let s = fw.sparks[j];
+/* =========================================
+   DRAW GLOWS
+========================================= */
+
+function drawGlows(dt) {
+    const ctx = fw.ctx;
+
+    for (let i = fw.glows.length - 1; i >= 0; i--) {
+        const glow = fw.glows[i];
+
+        const radius = glow.radius;
+
+        ctx.globalCompositeOperation = "lighter";
+
+        ctx.globalAlpha = 0.18 * glow.life;
+
+        ctx.drawImage(
+            getGlowSprite(glow.color),
+            glow.x - radius,
+            glow.y - radius,
+            radius * 2,
+            radius * 2
+        );
+
+        glow.life -= 0.045 * dt;
+
+        if (glow.life <= 0) {
+            fw.glows.splice(i, 1);
+        }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+}
+
+
+/* =========================================
+   DRAW SPARKS
+========================================= */
+
+function drawSparks(now, dt) {
+    const ctx = fw.ctx;
+
+    // Update particle movement
+    for (let i = fw.sparks.length - 1; i >= 0; i--) {
+        const s = fw.sparks[i];
 
         s.px = s.x;
         s.py = s.y;
 
-        let d = Math.pow(s.drag, dt);
-        s.vx *= d;
-        s.vy = s.vy * d + s.grav * fw.g * dt;
+        s.vx *= Math.pow(s.drag, dt);
+        s.vy = s.vy * Math.pow(s.drag, dt) + s.gravity * dt;
+
         s.x += s.vx * dt;
         s.y += s.vy * dt;
+
         s.life -= s.decay * dt;
 
         if (s.life <= 0) {
-            if (s.pop) crackle(s);
-            fw.sparks.splice(j, 1);
+            fw.sparks.splice(i, 1);
             continue;
         }
 
-        let a = s.life;
-        if (s.twinkle && s.life < 0.7 && Math.random() < 0.3) a *= 0.3;
-        s.a = a;
+        // Color transitions
+        const t = s.life;
 
-        if (s.life > 0.85)      s.col = s.cCore;
-        else if (s.life > 0.35) s.col = s.cMid;
-        else                    s.col = s.cTail;
-    }
-
-
-    /* =====================================
-       SOFT GLOW TRAILS
-    ===================================== */
-
-    if (fw.sparks.length < fw.max * 0.65) {
-        ctx.globalCompositeOperation = "lighter";
-        for (let j = 0; j < fw.sparks.length; j++) {
-            let s = fw.sparks[j];
-            ctx.strokeStyle = s.cMid;
-            ctx.globalAlpha = s.a * 0.14;
-            ctx.lineWidth = s.size * 3.2;
-            ctx.beginPath();
-            ctx.moveTo(s.px, s.py);
-            ctx.lineTo(s.x, s.y);
-            ctx.stroke();
+        if (t > 0.92) {
+            s.color = lerpHex(
+                s.hot,
+                s.core,
+                (1 - t) / 0.08
+            );
+        } else if (t > 0.60) {
+            s.color = lerpHex(
+                s.core,
+                s.mid,
+                (0.92 - t) / 0.32
+            );
+        } else if (t > 0.25) {
+            s.color = lerpHex(
+                s.mid,
+                s.tail,
+                (0.60 - t) / 0.35
+            );
+        } else {
+            s.color = s.tail;
         }
     }
 
-
-    /* =====================================
-       MAIN SPARK PARTICLES
-    ===================================== */
-
+    // Draw colored trails
     ctx.globalCompositeOperation = "lighter";
 
-    for (let j = 0; j < fw.sparks.length; j++) {
-        let s = fw.sparks[j];
-        ctx.strokeStyle = s.col;
-        ctx.globalAlpha = Math.min(1, s.a * 1.1);
-        ctx.lineWidth = s.size * (0.5 + 0.7 * s.life);
+    for (let i = 0; i < fw.sparks.length; i++) {
+        const s = fw.sparks[i];
+
+        let alpha = Math.min(1, s.life * 1.5);
+
+        if (s.twinkle && s.life < 0.5) {
+            alpha *= 0.7 + 0.3 *
+                Math.sin(now * 0.008 + s.phase);
+        }
+
+        ctx.globalAlpha = alpha * 0.75;
+
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size;
+
         ctx.beginPath();
         ctx.moveTo(s.px, s.py);
         ctx.lineTo(s.x, s.y);
         ctx.stroke();
+
+        // Small colored particle
+        ctx.globalAlpha = alpha;
+
+        ctx.fillStyle = s.color;
+
+        ctx.beginPath();
+        ctx.arc(
+            s.x,
+            s.y,
+            s.size * 0.7,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
     }
 
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+}
 
-    /* RESET CANVAS STATE */
+
+/* =========================================
+   MAIN ANIMATION LOOP
+========================================= */
+
+function animateFireworks(now) {
+    if (!fw.running) return;
+
+    const ctx = fw.ctx;
+
+    let dt = (now - fw.lastTime) / 16.67;
+
+    if (!(dt > 0)) dt = 1;
+
+    dt = Math.min(dt, 2.5);
+
+    fw.lastTime = now;
+
+    // Fade previous frame
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.35, 0.13 * dt)})`;
+
+    ctx.fillRect(0, 0, fw.w, fw.h);
+
+    ctx.globalCompositeOperation = "source-over";
+
+    // Launch fireworks
+    if (!fw.openingPhase) {
+        if (now >= fw.nextLaunch) {
+            launchRocket();
+
+            fw.nextLaunch = now + rand(90, 160);
+        }
+
+        // Group celebration
+        if (now - fw.lastVolley > 2200) {
+            fw.lastVolley = now;
+
+            const count = fw.w < 600 ? 6 : 10;
+
+            for (let i = 0; i < count; i++) {
+                const x = fw.w *
+                    (0.12 + i / Math.max(1, count - 1) * 0.76);
+
+                launchRocket(x);
+            }
+        }
+    }
+
+    drawRockets(dt);
+    drawGlows(dt);
+    drawSparks(now, dt);
+
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
 
-
-    /* NEXT FRAME */
     fw.frame = requestAnimationFrame(animateFireworks);
 }
 
@@ -930,6 +1215,7 @@ function startFireworks(canvas) {
 
     fw.canvas = canvas;
     fw.ctx = canvas.getContext("2d");
+
     if (!fw.ctx) return;
 
     resizeFireworks();
@@ -937,18 +1223,19 @@ function startFireworks(canvas) {
     fw.rockets = [];
     fw.sparks = [];
     fw.glows = [];
-    fw.flash = 0;
+
+    fw.openingTimers = [];
+
     fw.openingPhase = true;
-    fw.fastMode = false;
 
     fw.ctx.clearRect(0, 0, fw.w, fw.h);
 
     window.addEventListener("resize", resizeFireworks);
 
     fw.running = true;
+
     fw.lastTime = performance.now();
 
-    /* Launch everything together */
     runOpeningShow();
 
     fw.frame = requestAnimationFrame(animateFireworks);
@@ -961,16 +1248,10 @@ function startFireworks(canvas) {
 
 function stopFireworks() {
     fw.running = false;
-    fw.fastMode = false;
 
-    if (fw.openingTimers && fw.openingTimers.length) {
-        for (let t of fw.openingTimers) clearTimeout(t);
+    if (fw.openingTimers.length) {
+        fw.openingTimers.forEach(clearTimeout);
         fw.openingTimers = [];
-    }
-
-    if (fw.openingTimer !== null) {
-        clearTimeout(fw.openingTimer);
-        fw.openingTimer = null;
     }
 
     if (fw.frame !== null) {
@@ -983,7 +1264,7 @@ function stopFireworks() {
     fw.rockets = [];
     fw.sparks = [];
     fw.glows = [];
-    fw.flash = 0;
+
     fw.openingPhase = true;
 
     if (fw.ctx && fw.canvas) {
