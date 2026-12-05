@@ -1,0 +1,131 @@
+/* =================================
+    BASE STYLES
+================================= */
+html, body { 
+    overflow-x: hidden; 
+    background: #050A13; 
+}
+
+body { 
+    font-family: 'Jost', Arial, sans-serif; 
+}
+
+/* =================================
+    HERO BACKGROUND SLIDESHOW
+================================= */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background-color: #0B1426;
+}
+
+/* The container for the slides */
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* The individual background images */
+.hero-bg .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    
+    /* 64s total (8 images * 8s). The fade takes ~1s. */
+    animation: fadeSlide 64s infinite; 
+}
+
+/* Stagger each image by 8 seconds (12.5% of 64s) */
+.hero-bg .slide:nth-child(1) { animation-delay: 0s; }
+.hero-bg .slide:nth-child(2) { animation-delay: 8s; }
+.hero-bg .slide:nth-child(3) { animation-delay: 16s; }
+.hero-bg .slide:nth-child(4) { animation-delay: 24s; }
+.hero-bg .slide:nth-child(5) { animation-delay: 32s; }
+.hero-bg .slide:nth-child(6) { animation-delay: 40s; }
+.hero-bg .slide:nth-child(7) { animation-delay: 48s; }
+.hero-bg .slide:nth-child(8) { animation-delay: 56s; }
+
+/* Smooth Cross-Fade Animation */
+@keyframes fadeSlide {
+    0% { opacity: 0; }
+    1.5% { opacity: 1; }     /* Fades in over ~1 second */
+    12.5% { opacity: 1; }    /* Stays fully visible for 8 seconds */
+    14% { opacity: 0; }      /* Fades out over ~1 second */
+    100% { opacity: 0; }
+}
+
+/* Dark Overlay */
+.hero-shade {
+    background: rgba(5, 10, 19, 0.65); /* Slightly darker for better text contrast */
+}
+
+/* =================================
+    PREMIUM COUNTDOWN BOXES
+================================= */
+.cd-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem 0.5rem;
+    
+    /* Deep navy gradient with gold tint */
+    background: linear-gradient(135deg, rgba(20, 25, 40, 0.85) 0%, rgba(10, 15, 25, 0.95) 100%);
+    
+    /* Glowing gold border */
+    border: 1px solid rgba(214, 183, 121, 0.6);
+    border-radius: 8px;
+    
+    /* Soft inner and outer glow */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(214, 183, 121, 0.15);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.cd-box:hover {
+    transform: translateY(-3px);
+    border-color: rgba(214, 183, 121, 0.9);
+}
+
+.cd-num {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+    color: #FFDF80; /* Bright gold */
+    text-shadow: 0 2px 10px rgba(255, 223, 128, 0.3);
+}
+
+.cd-label {
+    font-family: 'Jost', Arial, sans-serif;
+    font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #FFF9EF; /* Warm ivory */
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+/* =================================
+    RESPONSIVE BACKGROUND
+================================= */
+@media (max-width: 1024px) {
+    .hero-bg .slide {
+        background-position: center center;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-bg .slide {
+        background-position: center center;
+    }
+
+    .hero-shade {
+        background: rgba(5, 10, 19, 0.75);
+    }
+}

@@ -1,0 +1,321 @@
+    /* ========================================
+    NEW YEAR 2027 
+    ======================================== */
+
+    @property --angle {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .cd-wrap {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(70px, 1fr));
+        gap: clamp(0.6rem, 2vw, 1.2rem);
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 1rem;
+        box-sizing: border-box;
+    }
+
+    .cd-box {
+        --bg: rgba(9, 15, 28, 0.92);
+        --d: 0s;
+        --shine-delay: 0s;
+        --accent: #F6E7C1;
+        --accent-soft: rgba(246, 231, 193, 0.34);
+
+        position: relative;
+        overflow: hidden;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        padding: 1.2rem 0.5rem;
+        border: 1.5px solid var(--accent-soft);
+        border-radius: 15px;
+
+        background:
+            linear-gradient(var(--bg), var(--bg)) padding-box,
+            conic-gradient(
+                from var(--angle),
+                transparent 12%,
+                var(--accent),
+                #FFFFFF,
+                var(--accent),
+                transparent 82%
+            ) border-box;
+
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+
+        animation:
+            spin 1.8s linear infinite,
+            glowPulse 1.1s ease-in-out infinite,
+            bounce 1.1s ease-in-out infinite;
+
+        animation-delay: 0s, var(--d), var(--d);
+        transition: scale 0.2s ease;
+    }
+
+    .cd-box:hover {
+        scale: 1.05;
+    }
+
+    /* ========================================
+    CHAMPAGNE PEARL & SAPPHIRE PALETTE
+    ======================================== */
+
+    /* Days: Champagne Pearl */
+    .cd-box:nth-child(1) {
+        --accent: #F6E7C1;
+        --accent-soft: rgba(246, 231, 193, 0.35);
+        --d: 0s;
+        --shine-delay: 0s;
+    }
+
+    /* Hours: Evening Sapphire */
+    .cd-box:nth-child(2) {
+        --accent: #5AA9E6;
+        --accent-soft: rgba(90, 169, 230, 0.36);
+        --d: 0.08s;
+        --shine-delay: 0.2s;
+    }
+
+    /* Minutes: Honey Amber */
+    .cd-box:nth-child(3) {
+        --accent: #E6A15C;
+        --accent-soft: rgba(230, 161, 92, 0.36);
+        --d: 0.16s;
+        --shine-delay: 0.4s;
+    }
+
+    /* Seconds: Soft Rose-Gold */
+    .cd-box:nth-child(4) {
+        --accent: #E5989B;
+        --accent-soft: rgba(229, 152, 155, 0.38);
+        --d: 0.24s;
+        --shine-delay: 0.6s;
+    }
+
+    /* ========================================
+    ANIMATIONS
+    ======================================== */
+
+    @keyframes spin {
+        to {
+            --angle: 360deg;
+        }
+    }
+
+    @keyframes glowPulse {
+        0%, 100% {
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.45),
+                0 0 8px var(--accent-soft);
+        }
+        50% {
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.45),
+                0 0 18px var(--accent-soft),
+                0 0 30px var(--accent-soft);
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            translate: 0 0;
+        }
+        50% {
+            translate: 0 -4px;
+        }
+    }
+
+    /* ========================================
+    INNER FRAME & FAST SHINE
+    ======================================== */
+
+    .cd-box::before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border: 1px solid var(--accent-soft);
+        border-radius: 10px;
+        pointer-events: none;
+        transition: border-color 0.2s ease;
+    }
+
+    .cd-box:hover::before {
+        border-color: var(--accent);
+    }
+
+    .cd-box::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(
+            105deg,
+            transparent,
+            rgba(255, 255, 255, 0.24),
+            transparent
+        );
+        transform: translateX(-180%) skewX(-20deg);
+        pointer-events: none;
+        animation: shine 1.6s ease-in-out infinite;
+        animation-delay: var(--shine-delay);
+    }
+
+    @keyframes shine {
+        0%, 50% {
+            transform: translateX(-180%) skewX(-20deg);
+        }
+        100% {
+            transform: translateX(350%) skewX(-20deg);
+        }
+    }
+
+    /* ========================================
+    COUNTDOWN NUMBERS & LABELS
+    ======================================== */
+
+    .cd-num {
+        position: relative;
+        z-index: 1;
+        display: inline-block;
+
+        font-family: 'Montserrat', Arial, sans-serif;
+        font-weight: 800;
+        font-size: clamp(2rem, 6.5vw, 4.5rem);
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+
+        background: linear-gradient(
+            180deg,
+            #FFFFFF 12%,
+            var(--accent) 75%,
+            var(--accent) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+
+        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+    }
+
+    .cd-label {
+        position: relative;
+        z-index: 1;
+        margin-top: 0.6rem;
+
+        font-family: 'Montserrat', sans-serif;
+        font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #F5F2EB;
+    }
+
+    /* ========================================
+        SECONDS SPECIAL EFFECT (EXTRA FAST)
+    ======================================== */
+
+    .cd-box:nth-child(4) {
+        animation:
+            spin 1.1s linear infinite,
+            glowPulse 0.8s ease-in-out infinite,
+            bounce 0.8s ease-in-out infinite;
+        animation-delay: 0s, 0.24s, 0.24s;
+    }
+
+    .cd-box:nth-child(4) .cd-num {
+        filter: drop-shadow(0 0 12px rgba(229, 152, 155, 0.5));
+    }
+
+    /* ========================================
+    FAST SPARKLE EFFECT
+    ======================================== */
+
+    .cd-wrap::before {
+        content: "";
+        position: absolute;
+        left: 12%;
+        bottom: 10px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #F6E7C1;
+        pointer-events: none;
+
+        box-shadow:
+            0 0 6px 1px rgba(246, 231, 193, 0.9),
+            90px -15px 6px 1px rgba(90, 169, 230, 0.9),
+            190px 10px 6px 1px rgba(230, 161, 92, 0.9),
+            280px -10px 6px 1px rgba(229, 152, 155, 0.9);
+
+        animation: sparkleUp 1.6s ease-in infinite;
+    }
+
+    @keyframes sparkleUp {
+        0% {
+            transform: translateY(0);
+            opacity: 0;
+        }
+        20% {
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-85px);
+            opacity: 0;
+        }
+    }
+
+    /* ========================================
+    MOBILE RESPONSIVE
+    ======================================== */
+
+    @media (max-width: 480px) {
+        .cd-wrap {
+            gap: 0.45rem;
+            padding: 0.5rem;
+        }
+
+        .cd-box {
+            padding: 0.9rem 0.25rem;
+            border-radius: 11px;
+        }
+
+        .cd-box::before {
+            inset: 4px;
+            border-radius: 7px;
+        }
+
+        .cd-label {
+            margin-top: 0.45rem;
+            letter-spacing: 0.1em;
+        }
+
+        .cd-wrap::before {
+            display: none;
+        }
+    }
+
+    /* ========================================
+    REDUCED MOTION
+    ======================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+        .cd-box,
+        .cd-box::before,
+        .cd-box::after,
+        .cd-num,
+        .cd-wrap::before {
+            animation: none;
+        }
+    }
