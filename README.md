@@ -61,8 +61,6 @@ Somadevi-New-Year-2027/
 └── README.md
 ```
 
-Note: Adjust the folder structure to match your actual project files.
-
 ## Getting Started
 
 ### 1. Clone the Repository
