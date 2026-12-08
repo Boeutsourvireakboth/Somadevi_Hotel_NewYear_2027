@@ -2,6 +2,10 @@
    CELEBRATION OVERLAY
 ========================================= */
 
+/* =========================================
+   CELEBRATION OVERLAY
+========================================= */
+
 #celebration {
   position: fixed;
   inset: 0;
@@ -14,9 +18,16 @@
   background-image:
     linear-gradient(rgba(5, 12, 24, 0.22), rgba(5, 12, 24, 0.30)),
     url('../img/Somadevi_resort.png');
-  background-size: cover;
+  
+  /* Force it to fill the whole screen 100% */
+  background-size: 100% 100%; 
+  
   background-position: center;
   background-repeat: no-repeat;
+}
+
+#celebration.show {
+  display: flex;
 }
 
 #celebration.show {

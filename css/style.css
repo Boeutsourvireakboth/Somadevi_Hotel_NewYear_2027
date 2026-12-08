@@ -1,25 +1,28 @@
 /* =================================
-    BASE STYLES
+   COUNTDOWN – BRIGHT MULTI-COLOR THEME
 ================================= */
-html, body { 
-    overflow-x: hidden; 
-    background: #050A13; 
+
+html,
+body {
+    overflow-x: hidden;
+    background: #102D25;
 }
 
-body { 
-    font-family: 'Jost', Arial, sans-serif; 
+body {
+    font-family: 'Jost', Arial, sans-serif;
 }
+
 
 /* =================================
-    HERO BACKGROUND SLIDESHOW
+   HERO BACKGROUND SLIDESHOW
 ================================= */
+
 .hero {
     position: relative;
     overflow: hidden;
     background-color: #0B1426;
 }
 
-/* The container for the slides */
 .hero-bg {
     position: absolute;
     inset: 0;
@@ -27,7 +30,6 @@ body {
     overflow: hidden;
 }
 
-/* The individual background images */
 .hero-bg .slide {
     position: absolute;
     inset: 0;
@@ -35,12 +37,9 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     opacity: 0;
-    
-    /* 64s total (8 images * 8s). The fade takes ~1s. */
-    animation: fadeSlide 64s infinite; 
+    animation: fadeSlide 64s infinite;
 }
 
-/* Stagger each image by 8 seconds (12.5% of 64s) */
 .hero-bg .slide:nth-child(1) { animation-delay: 0s; }
 .hero-bg .slide:nth-child(2) { animation-delay: 8s; }
 .hero-bg .slide:nth-child(3) { animation-delay: 16s; }
@@ -50,70 +49,18 @@ body {
 .hero-bg .slide:nth-child(7) { animation-delay: 48s; }
 .hero-bg .slide:nth-child(8) { animation-delay: 56s; }
 
-/* Smooth Cross-Fade Animation */
 @keyframes fadeSlide {
     0% { opacity: 0; }
-    1.5% { opacity: 1; }     /* Fades in over ~1 second */
-    12.5% { opacity: 1; }    /* Stays fully visible for 8 seconds */
-    14% { opacity: 0; }      /* Fades out over ~1 second */
+    1.5% { opacity: 1; }
+    12.5% { opacity: 1; }
+    14% { opacity: 0; }
     100% { opacity: 0; }
 }
 
-/* Dark Overlay */
 .hero-shade {
-    background: rgba(5, 10, 19, 0.65); /* Slightly darker for better text contrast */
+    background: rgba(5, 10, 19, 0.65);
 }
 
-/* =================================
-    PREMIUM COUNTDOWN BOXES
-================================= */
-.cd-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 1.2rem 0.5rem;
-    
-    /* Deep navy gradient with gold tint */
-    background: linear-gradient(135deg, rgba(20, 25, 40, 0.85) 0%, rgba(10, 15, 25, 0.95) 100%);
-    
-    /* Glowing gold border */
-    border: 1px solid rgba(214, 183, 121, 0.6);
-    border-radius: 8px;
-    
-    /* Soft inner and outer glow */
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(214, 183, 121, 0.15);
-    transition: transform 0.3s ease, border-color 0.3s ease;
-}
-
-.cd-box:hover {
-    transform: translateY(-3px);
-    border-color: rgba(214, 183, 121, 0.9);
-}
-
-.cd-num {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 0.3rem;
-    color: #FFDF80; /* Bright gold */
-    text-shadow: 0 2px 10px rgba(255, 223, 128, 0.3);
-}
-
-.cd-label {
-    font-family: 'Jost', Arial, sans-serif;
-    font-size: clamp(0.6rem, 1.5vw, 0.75rem);
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    color: #FFF9EF; /* Warm ivory */
-    text-transform: uppercase;
-    opacity: 0.8;
-}
-
-/* =================================
-    RESPONSIVE BACKGROUND
-================================= */
 @media (max-width: 1024px) {
     .hero-bg .slide {
         background-position: center center;
@@ -127,5 +74,375 @@ body {
 
     .hero-shade {
         background: rgba(5, 10, 19, 0.75);
+    }
+}
+
+
+/* ========================================
+   COUNTDOWN WRAP
+======================================== */
+
+.cd-wrap {
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+    display: grid;
+    /* Force 4 equal columns */
+    grid-template-columns: repeat(4, 1fr);
+
+    /* HUGE gap to separate them clearly */
+    gap: 60px; 
+
+    /* Wider container so they aren't squished */
+    width: 100%;
+    max-width: 1600px;
+
+    margin: 0 auto;
+    padding: 3rem 40px;
+
+    box-sizing: border-box;
+
+    transition:
+        grid-template-columns 0.8s var(--ease),
+        gap 0.8s var(--ease),
+        max-width 0.8s var(--ease);
+}
+
+
+/* ========================================
+   COUNTDOWN BOXES
+======================================== */
+
+.cd-wrap .cd-box {
+    position: relative;
+    overflow: hidden;
+
+    /* Make them wide and short */
+    width: 100%;
+    min-height: 170px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 1rem;
+    padding: 2rem 1.5rem;
+
+    box-sizing: border-box;
+
+    border-radius: 24px;
+    border: 2px solid;
+
+    /* Make sure background is solid so it doesn't look transparent */
+    background-color: #A77B32;
+
+    box-shadow:
+        0 18px 35px rgba(0, 0, 0, 0.4),
+        inset 0 2px 8px rgba(255, 255, 255, 0.2),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.2);
+
+    transition:
+        transform 0.35s var(--ease),
+        border-color 0.35s var(--ease),
+        opacity 0.5s ease;
+}
+
+.cd-wrap .cd-box:hover {
+    transform: translateY(-6px);
+}
+
+
+/* ========================================
+   INNER BORDER
+======================================== */
+
+.cd-wrap .cd-box::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+
+    border-radius: 16px;
+    pointer-events: none;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+/* ========================================
+   TOP ACCENT LINE
+======================================== */
+
+.cd-wrap .cd-box::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+
+    width: 60px;
+    height: 5px;
+
+    transform: translateX(-50%);
+
+    border-radius: 0 0 5px 5px;
+}
+
+
+/* ========================================
+   INDIVIDUAL BOX COLORS
+======================================== */
+
+/* DAYS – GOLD */
+.cd-wrap .cd-box:nth-child(1) {
+    background-color: #A77B32;
+    border-color: #F4D58D;
+}
+.cd-wrap .cd-box:nth-child(1)::after {
+    background: #FFF0B9;
+}
+
+/* HOURS – BLUE */
+.cd-wrap .cd-box:nth-child(2) {
+    background-color: #286B9E;
+    border-color: #8ACBFF;
+}
+.cd-wrap .cd-box:nth-child(2)::after {
+    background: #BDE2FF;
+}
+
+/* MINUTES – ORANGE */
+.cd-wrap .cd-box:nth-child(3) {
+    background-color: #B96832;
+    border-color: #FFC18C;
+}
+.cd-wrap .cd-box:nth-child(3)::after {
+    background: #FFDBB8;
+}
+
+/* SECONDS – ROSE */
+.cd-wrap .cd-box:nth-child(4) {
+    background-color: #A34468;
+    border-color: #FFAAC8;
+}
+.cd-wrap .cd-box:nth-child(4)::after {
+    background: #FFD0E0;
+}
+
+
+/* ========================================
+   COUNTDOWN NUMBERS
+======================================== */
+
+.cd-wrap .cd-num {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 700;
+
+    /* Big numbers */
+    font-size: clamp(4rem, 8vw, 7rem);
+
+    line-height: 1;
+    margin: 0;
+
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0E7D5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+
+/* ========================================
+   COUNTDOWN LABELS
+======================================== */
+
+.cd-wrap .cd-label {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    white-space: nowrap;
+
+    font-family: 'Jost', Arial, sans-serif;
+    font-size: clamp(0.75rem, 1.5vw, 1rem);
+    font-weight: 700;
+
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+
+    color: #FFFFFF;
+
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.cd-wrap .cd-label::before {
+    content: "";
+    display: block;
+
+    width: 30px;
+    height: 2px;
+
+    margin: 0 auto 0.8rem;
+
+    background: rgba(255, 255, 255, 0.5);
+}
+
+
+/* ========================================
+   SECONDS POP ANIMATION
+======================================== */
+
+#cd-seconds.tick {
+    --pop-scale: 1.06;
+    animation: cdPop 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes cdPop {
+    0% { scale: 1; }
+    40% { scale: var(--pop-scale); }
+    100% { scale: 1; }
+}
+
+
+/* ========================================
+   FINAL 30 SECONDS MODE
+======================================== */
+
+.cd-wrap.is-final {
+    grid-template-columns: 0fr 0fr 0fr 1fr;
+    gap: 0;
+    max-width: 620px;
+}
+
+.cd-wrap.is-final .cd-box:not(:nth-child(4)) {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.9);
+    padding: 0;
+    border-width: 0;
+    width: 0;
+    min-width: 0;
+    min-height: 0;
+    pointer-events: none;
+}
+
+.cd-wrap.is-final .cd-box:nth-child(4) {
+    grid-column: 4;
+    min-height: 300px;
+    padding: 3rem 1rem;
+}
+
+.cd-wrap.is-final #cd-seconds {
+    font-size: clamp(8rem, 35vw, 15rem);
+    --pop-scale: 1.12;
+}
+
+.cd-wrap.is-final .cd-box:nth-child(4) .cd-label {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    letter-spacing: 0.2em;
+}
+
+
+/* ========================================
+   TABLET RESPONSIVE
+======================================== */
+
+@media (max-width: 1100px) {
+    .cd-wrap {
+        gap: 40px;
+        padding: 2rem 30px;
+    }
+
+    .cd-wrap .cd-box {
+        min-height: 150px;
+        padding: 1.5rem 1rem;
+    }
+}
+
+
+/* ========================================
+   MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+    .cd-wrap {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px; /* Big gap for mobile too */
+        padding: 1.5rem 20px;
+    }
+
+    .cd-wrap .cd-box {
+        min-height: 160px;
+        padding: 1.5rem 0.5rem;
+        border-radius: 20px;
+    }
+
+    .cd-wrap .cd-num {
+        font-size: clamp(3.5rem, 14vw, 5rem);
+    }
+
+    .cd-wrap .cd-label {
+        font-size: clamp(0.7rem, 3vw, 0.9rem);
+    }
+    
+    .cd-wrap.is-final {
+        grid-template-columns: 0fr 0fr 0fr 1fr;
+        max-width: 100%;
+        padding: 0.75rem 1rem;
+    }
+
+    .cd-wrap.is-final .cd-box:nth-child(4) {
+        min-height: 240px;
+    }
+
+    .cd-wrap.is-final .cd-num {
+        font-size: clamp(7rem, 35vw, 12rem);
+    }
+}
+
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+    .cd-wrap {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        padding: 1rem 12px;
+    }
+
+    .cd-wrap .cd-box {
+        min-height: 140px;
+        padding: 1rem 0.3rem;
+    }
+
+    .cd-wrap .cd-num {
+        font-size: clamp(2.8rem, 13vw, 3.5rem);
+    }
+
+    .cd-wrap .cd-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.05em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cd-wrap,
+    .cd-wrap .cd-box,
+    .cd-wrap .cd-num {
+        transition: none;
+    }
+
+    #cd-seconds.tick {
+        animation: none;
     }
 }
