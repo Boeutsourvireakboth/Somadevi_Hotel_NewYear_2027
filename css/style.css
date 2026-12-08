@@ -319,7 +319,7 @@ body {
 .cd-wrap.is-final {
     grid-template-columns: 0fr 0fr 0fr 1fr;
     gap: 0;
-    max-width: 620px;
+    max-width: 520px;
 }
 
 .cd-wrap.is-final .cd-box:not(:nth-child(4)) {
@@ -336,17 +336,17 @@ body {
 
 .cd-wrap.is-final .cd-box:nth-child(4) {
     grid-column: 4;
-    min-height: 300px;
-    padding: 3rem 1rem;
+    min-height: 240px;
+    padding: 2rem 1rem;
 }
 
 .cd-wrap.is-final #cd-seconds {
-    font-size: clamp(8rem, 35vw, 15rem);
+    font-size: clamp(6rem, 28vw, 11rem);
     --pop-scale: 1.12;
 }
 
 .cd-wrap.is-final .cd-box:nth-child(4) .cd-label {
-    font-size: clamp(1rem, 3vw, 1.4rem);
+    font-size: clamp(0.9rem, 2.5vw, 1.2rem);
     letter-spacing: 0.2em;
 }
 
@@ -400,11 +400,11 @@ body {
     }
 
     .cd-wrap.is-final .cd-box:nth-child(4) {
-        min-height: 240px;
+        min-height: 200px;
     }
 
     .cd-wrap.is-final .cd-num {
-        font-size: clamp(7rem, 35vw, 12rem);
+        font-size: clamp(5.5rem, 28vw, 10rem);
     }
 }
 
