@@ -2,10 +2,6 @@
    CELEBRATION OVERLAY
 ========================================= */
 
-/* =========================================
-   CELEBRATION OVERLAY
-========================================= */
-
 #celebration {
   position: fixed;
   inset: 0;
@@ -16,18 +12,14 @@
   overflow: hidden;
   background-color: #05080f;
   background-image:
-    linear-gradient(rgba(5, 12, 24, 0.22), rgba(5, 12, 24, 0.30)),
-    url('../img/Somadevi_resort.png');
-  
-  /* Force it to fill the whole screen 100% */
-  background-size: 100% 100%; 
-  
-  background-position: center;
-  background-repeat: no-repeat;
-}
+    linear-gradient(rgba(5, 12, 24, 0.30), rgba(5, 12, 24, 0.42)),
+    url('../img/background.jpg');
 
-#celebration.show {
-  display: flex;
+  /* FIX: "cover" fills the whole screen without stretching or
+     squashing the photo (100% 100% distorted it). */
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 
 #celebration.show {
@@ -50,14 +42,14 @@
 
 
 /* =========================================
-  WISH CONTENT
+   WISH CONTENT
 ========================================= */
 
 .wish {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 950px;
+  max-width: 1000px;
   padding: 1rem;
   text-align: center;
   opacity: 0;
@@ -77,25 +69,21 @@
 
 
 /* =========================================
-  WISH FRAME - SOFT RADIAL GLOW (No heavy box)
+   WISH FRAME - SOFT RADIAL GLOW (no heavy box)
 ========================================= */
 
 .wish-frame {
-  width: min(95%, 900px);
+  width: min(95%, 950px);
   box-sizing: border-box;
   margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3rem) 1rem;
+  padding: clamp(1rem, 3vh, 3rem) 1rem;
   text-align: center;
-
-  /* Soft, feathered shadow that acts like a gentle vignette behind the text */
   background: radial-gradient(
     ellipse at center,
-    rgba(5, 8, 15, 0.45) 0%,
-    rgba(5, 8, 15, 0.2) 50%,
-    transparent 75%
+    rgba(5, 8, 15, 0.55) 0%,
+    rgba(5, 8, 15, 0.28) 50%,
+    transparent 78%
   );
-
-  /* No border, no heavy blur */
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -105,7 +93,152 @@
 
 
 /* =========================================
-  WISH TITLE - HAPPY NEW YEAR
+   SHINING LOGO
+========================================= */
+
+.wish-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.wish-logo-shine {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+
+/* soft pulsing halo behind the logo */
+.wish-logo-shine::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.55) 0%, rgba(255, 200, 90, 0.2) 45%, transparent 70%);
+  animation: celHalo 3s ease-in-out infinite alternate;
+}
+
+/* light sweep across the logo */
+.wish-logo-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  animation: celSweep 4s ease-in-out infinite;
+}
+
+.wish-logo-img {
+  display: block;
+  width: auto;
+  height: clamp(90px, 15vh, 190px);
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 6px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 18px rgba(255, 223, 128, 0.85))
+    drop-shadow(0 0 40px rgba(255, 200, 90, 0.55));
+  animation: celGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes celGlow {
+  from {
+    filter:
+      drop-shadow(0 0 5px rgba(255, 255, 255, 0.8))
+      drop-shadow(0 0 14px rgba(255, 223, 128, 0.7))
+      drop-shadow(0 0 30px rgba(255, 200, 90, 0.4));
+  }
+  to {
+    filter:
+      drop-shadow(0 0 8px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 24px rgba(255, 223, 128, 1))
+      drop-shadow(0 0 55px rgba(255, 200, 90, 0.75));
+  }
+}
+
+@keyframes celHalo {
+  from { opacity: 0.6; transform: scale(0.95); }
+  to   { opacity: 1;   transform: scale(1.08); }
+}
+
+@keyframes celSweep {
+  0%, 55% { background-position: 150% 0; }
+  100%    { background-position: -50% 0; }
+}
+
+
+/* =========================================
+   COLORED HOTEL NAME (stars + 3 lines)
+========================================= */
+
+.wish-brand {
+  text-align: center;
+  font-family: 'Jost', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+
+.wish-brand p {
+  margin: 0;
+}
+
+.wish-stars {
+  color: #FFD84D;
+  font-size: clamp(0.9rem, 2.4vh, 1.6rem);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 10px rgba(255, 216, 77, 0.8), 0 2px 6px rgba(0, 0, 0, 0.8);
+  margin-bottom: 0.2rem;
+}
+
+.wish-company {
+  font-size: clamp(1.1rem, min(2vw, 3.4vh), 2.2rem);
+  background: linear-gradient(180deg, #9CCBFF 0%, #5B9BF0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+}
+
+.wish-hotelname {
+  font-size: clamp(1rem, min(1.8vw, 3.1vh), 2rem);
+  background: linear-gradient(180deg, #FFA0AE 0%, #F0627A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+}
+
+.wish-place {
+  margin-top: 0.15rem !important;
+  font-weight: 500;
+  font-size: clamp(0.7rem, min(1.05vw, 1.9vh), 1.2rem);
+  letter-spacing: 0.2em;
+  color: #BFCDF2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+
+/* =========================================
+   DECORATIVE ORNAMENT
+========================================= */
+
+.wish-ornament {
+  color: #E5C477;
+  letter-spacing: 0.65em;
+  font-size: 0.9rem;
+  margin-bottom: clamp(0.5rem, 1.5vh, 1.5rem);
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.95),
+    0 4px 10px rgba(0, 0, 0, 0.85);
+}
+
+
+/* =========================================
+   WISH TITLE - HAPPY NEW YEAR
 ========================================= */
 
 .wish-title {
@@ -115,13 +248,11 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
   color: #FFD84D;
-  font-size: clamp(1.8rem, 5vw, 5.5rem);
+  font-size: clamp(1.8rem, min(5vw, 9vh), 5.5rem);
   white-space: nowrap;
   line-height: 1.1;
   letter-spacing: 0.025em;
-  margin: 0 0 1.5rem;
-  
-  /* Rich shadow for readability */
+  margin: 0 0 clamp(0.5rem, 1.5vh, 1.5rem);
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.9),
     0 4px 12px rgba(0, 0, 0, 0.7),
@@ -130,21 +261,19 @@
 
 
 /* =========================================
-  YEAR - 2027
+   YEAR - 2027
 ========================================= */
 
 .wish-year {
   display: block;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(5.5rem, 15vw, 12rem);
+  font-size: clamp(5.5rem, min(15vw, 20vh), 12rem);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: 0.08em;
   color: #FFD84D;
   -webkit-text-fill-color: #FFD84D;
   margin-top: 0.15rem;
-  
-  /* Deep shadow with glow */
   text-shadow:
     0 3px 6px rgba(0, 0, 0, 0.9),
     0 6px 18px rgba(0, 0, 0, 0.75),
@@ -153,20 +282,18 @@
 
 
 /* =========================================
-  WISHING MESSAGE
+   WISHING MESSAGE
 ========================================= */
 
 .wish-text {
   font-family: 'Cormorant Garamond', Georgia, serif;
   color: #FFF8E8;
-  font-size: clamp(1.4rem, 3vw, 2.1rem);
-  line-height: 1.5;
+  font-size: clamp(1.3rem, min(3vw, 4vh), 2.3rem);
+  line-height: 1.45;
   max-width: 48rem;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto clamp(0.5rem, 1.5vh, 1.5rem);
   font-weight: 700;
   font-style: italic;
-  
-  /* Strong shadow for readability */
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.95),
     0 4px 14px rgba(0, 0, 0, 0.85);
@@ -174,23 +301,22 @@
 
 
 /* =========================================
-  HOTEL NAME
+   BOTTOM WISH LINE (warmest wishes from the hotel)
 ========================================= */
 
 .wish-hotel {
   font-family: 'Jost', Arial, sans-serif;
   color: #FFD84D;
-  font-size: clamp(0.75rem, 2vw, 1.35rem);
+  font-size: clamp(0.75rem, min(1.4vw, 2.4vh), 1.35rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.5;
   text-transform: uppercase;
-  margin: 1.5rem auto 0;
+  margin: clamp(0.4rem, 1.5vh, 1.5rem) auto 0;
   max-width: 100%;
-  white-space: nowrap;
+  white-space: normal;   /* wraps on phones instead of overflowing */
+  text-wrap: balance;
   text-align: center;
-  
-  /* Strong shadow */
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.95),
     0 4px 12px rgba(0, 0, 0, 0.85);
@@ -198,24 +324,7 @@
 
 
 /* =========================================
-  DECORATIVE ORNAMENT
-========================================= */
-
-.wish-ornament {
-  color: #E5C477;
-  letter-spacing: 0.65em;
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
-  
-  /* Shadow for ornament */
-  text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.95),
-    0 4px 10px rgba(0, 0, 0, 0.85);
-}
-
-
-/* =========================================
-  CLOSE BUTTON
+   CLOSE BUTTON
 ========================================= */
 
 .wish-close {
@@ -246,12 +355,28 @@
 
 
 /* =========================================
+   LARGE DESKTOP (1600px and up)
+========================================= */
+
+@media (min-width: 1600px) {
+  .wish { max-width: 1200px; }
+  .wish-frame { width: min(95%, 1100px); }
+  .wish-logo-img { height: clamp(130px, 17vh, 230px); }
+  .wish-stars    { font-size: clamp(1.4rem, 1.6vw, 2.2rem); }
+  .wish-company  { font-size: clamp(1.6rem, 2.1vw, 3rem); }
+  .wish-hotelname{ font-size: clamp(1.5rem, 2vw, 2.8rem); }
+  .wish-place    { font-size: clamp(1rem, 1.2vw, 1.6rem); }
+  .wish-hotel    { font-size: clamp(1rem, 1.25vw, 1.7rem); }
+}
+
+
+/* =========================================
    TABLET RESPONSIVE
 ========================================= */
 
 @media (max-width: 768px) {
   #celebration {
-    background-position: center;
+    background-position: center center;
   }
 
   .wish {
@@ -260,12 +385,21 @@
 
   .wish-frame {
     width: 96%;
-    padding: 1.5rem 0.75rem;
+    padding: 1rem 0.75rem;
   }
+
+  .wish-logo-img {
+    height: clamp(80px, 13vh, 130px);
+  }
+
+  .wish-stars     { font-size: 1.1rem; }
+  .wish-company   { font-size: clamp(1.1rem, 4.4vw, 1.6rem); }
+  .wish-hotelname { font-size: clamp(0.9rem, 3.6vw, 1.35rem); }
+  .wish-place     { font-size: clamp(0.65rem, 2.6vw, 0.95rem); }
 
   .wish-title {
     font-size: clamp(2.5rem, 7.5vw, 4rem);
-    margin-bottom: 1.2rem;
+    margin-bottom: 1rem;
   }
 
   .wish-year {
@@ -273,7 +407,7 @@
   }
 
   .wish-text {
-    font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+    font-size: clamp(1.2rem, 3.5vw, 1.7rem);
     line-height: 1.45;
   }
 
@@ -283,7 +417,7 @@
   }
 
   .wish-ornament {
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
   }
 
   .wish-close {
@@ -304,13 +438,21 @@
 
   .wish-frame {
     width: 98%;
-    padding: 1.25rem 0.5rem;
+    padding: 0.9rem 0.5rem;
   }
+
+  .wish-logo-img {
+    height: clamp(70px, 12vh, 100px);
+  }
+
+  .wish-company   { font-size: clamp(1rem, 5vw, 1.3rem); }
+  .wish-hotelname { font-size: clamp(0.8rem, 3.7vw, 1.05rem); }
+  .wish-place     { letter-spacing: 0.12em; font-size: 0.62rem; }
 
   .wish-title {
     font-size: clamp(2.1rem, 9vw, 2.8rem);
     line-height: 1.1;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
   }
 
   .wish-year {
@@ -320,9 +462,9 @@
   }
 
   .wish-text {
-    font-size: clamp(1.2rem, 4.8vw, 1.45rem);
-    line-height: 1.5;
-    margin-bottom: 1rem;
+    font-size: clamp(1.1rem, 4.6vw, 1.4rem);
+    line-height: 1.45;
+    margin-bottom: 0.8rem;
   }
 
   .wish-hotel {
@@ -334,7 +476,7 @@
   .wish-ornament {
     font-size: 0.8rem;
     letter-spacing: 0.4em;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.7rem;
   }
 
   .wish-close {
@@ -347,7 +489,7 @@
 
 
 /* =========================================
-    SMALL MOBILE
+   SMALL MOBILE
 ========================================= */
 
 @media (max-width: 360px) {
@@ -360,7 +502,7 @@
   }
 
   .wish-text {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 
   .wish-hotel {
@@ -371,7 +513,7 @@
 
 
 /* =========================================
-    SHORT SCREEN RESPONSIVE
+   SHORT SCREEN RESPONSIVE
 ========================================= */
 
 @media (max-height: 600px) {
@@ -386,13 +528,21 @@
   }
 
   .wish-frame {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .wish-logo-img {
+    height: clamp(60px, 14vh, 85px);
+  }
+
+  .wish-brand {
+    margin-bottom: 0.3rem;
   }
 
   .wish-title {
     font-size: clamp(2rem, 7vh, 3.5rem);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
   }
 
   .wish-year {
@@ -401,17 +551,94 @@
 
   .wish-text {
     font-size: clamp(1.1rem, 3.5vh, 1.6rem);
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.5rem;
   }
 
   .wish-ornament {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
   }
 
   .wish-hotel {
     margin-top: 0.6rem;
   }
 }
+
+
+/* =========================================
+   TOP-LEFT CORNER: LOGO + HOTEL NAME
+========================================= */
+
+.wish-corner {
+  position: absolute;
+  top: clamp(0.75rem, 3vh, 2rem);
+  left: clamp(0.75rem, 2.5vw, 2.5rem);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;       /* hotel name goes UNDER the logo */
+  align-items: center;
+  gap: clamp(0.35rem, 1vh, 0.9rem);
+  max-width: calc(100% - 7rem); /* keep clear of the Close button */
+  text-align: center;
+}
+
+.wish-corner .wish-logo {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.wish-corner .wish-logo-img {
+  height: clamp(70px, 13vh, 160px);
+}
+
+.wish-corner .wish-brand {
+  margin: 0;
+  text-align: center;
+}
+
+.wish-corner .wish-stars     { font-size: clamp(0.8rem, 2vh, 1.3rem); }
+.wish-corner .wish-company   { font-size: clamp(0.95rem, min(1.5vw, 2.8vh), 1.8rem); }
+.wish-corner .wish-hotelname { font-size: clamp(0.85rem, min(1.3vw, 2.5vh), 1.6rem); }
+.wish-corner .wish-place     { font-size: clamp(0.6rem, min(0.85vw, 1.6vh), 0.95rem); letter-spacing: 0.16em; }
+
+@media (min-width: 1600px) {
+  .wish-corner .wish-logo-img  { height: clamp(120px, 15vh, 200px); }
+  .wish-corner .wish-stars     { font-size: clamp(1.1rem, 1.3vw, 1.8rem); }
+  .wish-corner .wish-company   { font-size: clamp(1.4rem, 1.7vw, 2.4rem); }
+  .wish-corner .wish-hotelname { font-size: clamp(1.2rem, 1.5vw, 2.1rem); }
+  .wish-corner .wish-place     { font-size: clamp(0.8rem, 0.95vw, 1.2rem); }
+}
+
+/* Tablet and phone: smaller, and push the center text down a bit */
+@media (max-width: 768px) {
+  .wish-corner { gap: 0.3rem; max-width: calc(100% - 5.5rem); }
+  .wish-corner .wish-logo-img  { height: clamp(52px, 9vh, 80px); }
+  .wish-corner .wish-stars     { font-size: 0.7rem; }
+  .wish-corner .wish-company   { font-size: clamp(0.7rem, 2.8vw, 1rem); }
+  .wish-corner .wish-hotelname { font-size: clamp(0.6rem, 2.3vw, 0.85rem); }
+  .wish-corner .wish-place     { font-size: 0.5rem; letter-spacing: 0.08em; }
+  .wish { padding-top: 9.5rem; }
+}
+
+/* Short screens: keep the corner compact so it never touches the center text */
+@media (max-height: 600px) {
+  .wish-corner .wish-logo-img { height: 48px; }
+  .wish-corner .wish-stars    { display: none; }
+  .wish { padding-top: 7.5rem; }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-logo-img,
+  .wish-logo-shine::before,
+  .wish-logo-shine::after {
+    animation: none;
+  }
+}
+
+
 /* ===== Celebration banner visibility control ===== */
 /* Hidden until inline styles flip it visible via JS. */
 #celebration .wish {
