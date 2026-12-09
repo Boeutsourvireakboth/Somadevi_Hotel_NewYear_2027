@@ -1,167 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Happy New Year 2027 | Somadevi Angkor Hotel & Spa</title>
+    <title>Happy New Year 2027 | Somadevi Angkor Hotel & Spa</title>
 
-        <!-- Tailwind CSS -->
-        <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-        <!-- Tailwind Configuration -->
-        <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: '#0B1426',
-                        ink: '#050A13',
-                        gold: '#D6B779',
-                        champagne: '#E8D5AC',
-                        ivory: '#FFF9EF'
-                    },
-                    fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['Jost', 'Arial', 'sans-serif']
-                    }
+    <!-- Tailwind Configuration -->
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    navy: '#0B1426',
+                    ink: '#050A13',
+                    gold: '#D6B779',
+                    champagne: '#E8D5AC',
+                    ivory: '#FFF9EF'
+                },
+                fontFamily: {
+                    serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                    sans: ['Jost', 'Arial', 'sans-serif']
                 }
             }
-        };
-        </script>
+        }
+    };
+    </script>
 
-        <!-- Google Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Jost:wght@300;400;500;600;700&display=swap"
-            rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Jost:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
 
-        <!-- CSS Files -->
-        <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/fireworks.css">
-        <link rel="stylesheet" href="css/countdown.css">
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/fireworks.css">
+    <link rel="stylesheet" href="css/countdown.css">
 
-    </head>
+</head>
 
-    <body class="bg-[#050A13] text-white font-sans antialiased overflow-x-hidden">
+<body class="bg-[#050A13] text-white font-sans antialiased overflow-x-hidden">
 
-        <!-- HERO SECTION -->
-        <header class="hero relative flex flex-col items-center justify-center text-center px-4 py-2 sm:py-4 overflow-hidden">
+    <!-- HERO SECTION -->
+    <!-- NOTE: no overflow-hidden here, so content is never clipped -->
+    <header class="hero relative flex flex-col items-center text-center px-4">
 
-            <!-- CROSS-FADE BACKGROUND SLIDESHOW -->
-            <div class="hero-bg">
-                <div class="slide" style="background-image: url('./img/img1.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img2.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img3.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img4.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img5.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img6.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img7.jpg');"></div>
-                <div class="slide" style="background-image: url('./img/img8.jpg');"></div>
+        <!-- CROSS-FADE BACKGROUND SLIDESHOW -->
+        <div class="hero-bg">
+            <div class="slide" style="background-image: url('./img/img1.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img2.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img3.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img4.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img5.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img6.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img7.jpg');"></div>
+            <div class="slide" style="background-image: url('./img/img8.jpg');"></div>
+        </div>
+
+        <!-- Dark Overlay -->
+        <div class="hero-shade absolute inset-0 z-0"></div>
+
+        <!-- HERO CONTENT WRAPPER -->
+        <div class="hero-content relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center justify-center">
+
+            <!-- HOTEL LOGO -->
+            <div class="hero-logo flex justify-center items-center mb-1 sm:mb-2">
+                <img
+                    src="./img/Somadevi-Angkor logo@3x.png"
+                    alt="Somadevi Angkor Hotel & Spa Logo"
+                    class="hero-logo-img w-auto object-contain
+                    drop-shadow-[0_0_20px_rgba(255,223,128,0.4)]
+                    drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]">
             </div>
 
-            <!-- Dark Overlay -->
-            <div class="hero-shade absolute inset-0 z-0"></div>
+            <!-- HOTEL NAME -->
+            <div class="flex flex-col items-center mb-1 sm:mb-2">
+                <p class="hero-hotel-name font-serif font-bold tracking-wide leading-tight text-[#FFF9EF] text-center
+                    drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
+                    Somadevi Angkor Hotel & Spa
+                </p>
+                <div class="hero-divider mt-1 h-[2px]
+                    bg-gradient-to-r from-transparent via-[#FFD84D] to-transparent"></div>
+            </div>
 
-            <!-- HERO CONTENT WRAPPER -->
-            <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center justify-center">
+            <!-- MAIN HEADING -->
+            <h1 class="hero-heading font-serif font-bold leading-tight mb-1 text-center
+                drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
+                <span class="hero-kicker bg-gradient-to-r from-[#FFE4B5] via-[#FF9C7A] to-[#FFD76A] bg-clip-text text-transparent tracking-widest inline-block">
+                    COUNTING DOWN TO
+                </span>
+                <span class="hero-year block font-black leading-none
+                    bg-gradient-to-b from-[#FFF1B8] via-[#FFD76A] to-[#D99A32]
+                    bg-clip-text text-transparent
+                    drop-shadow-[0_5px_15px_rgba(0,0,0,0.65)]">
+                    2027
+                </span>
+            </h1>
 
-                <!-- HOTEL LOGO (MOVED UP) -->
-                <div class="hero-logo flex justify-center items-center mb-1 sm:mb-2">
-                    <img
-                        src="./img/Somadevi-Angkor logo@3x.png"
-                        alt="Somadevi Angkor Hotel & Spa Logo"
-                        class="hero-logo-img w-auto object-contain
-                        drop-shadow-[0_0_20px_rgba(255,223,128,0.4)]
-                        drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]">
-                </div>
-
-                <!-- HOTEL NAME -->
-                <div class="flex flex-col items-center mb-1 sm:mb-2">
-                    <p class="hero-hotel-name font-serif font-bold tracking-wide leading-tight text-[#FFF9EF] text-center
-                        drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
-                        Somadevi Angkor Hotel & Spa
-                    </p>
-                    <div class="hero-divider mt-1 h-[2px]
-                        bg-gradient-to-r from-transparent via-[#FFD84D] to-transparent"></div>
-                </div>
-
-                <!-- MAIN HEADING -->
-                <h1 class="hero-heading font-serif font-bold leading-tight mb-1 text-center
-                    drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
-                    <span class="hero-kicker bg-gradient-to-r from-[#FFE4B5] via-[#FF9C7A] to-[#FFD76A] bg-clip-text text-transparent tracking-widest inline-block">
-                        COUNTING DOWN TO
-                    </span>
-                    <span class="hero-year block font-black leading-none
-                        bg-gradient-to-b from-[#FFF1B8] via-[#FFD76A] to-[#D99A32]
-                        bg-clip-text text-transparent
-                        drop-shadow-[0_5px_15px_rgba(0,0,0,0.65)]">
-                        2027
-                    </span>
-                </h1>
-
-                <!-- COUNTDOWN -->
-                <div class="cd-outer w-full mt-1 sm:mt-2">
-                    <div id="countdown" class="cd-wrap">
-                        <!-- DAYS -->
-                        <div class="cd-box">
-                            <span id="cd-days" class="cd-num">--</span>
-                            <span class="cd-label">DAYS</span>
-                        </div>
-                        <!-- HOURS -->
-                        <div class="cd-box">
-                            <span id="cd-hours" class="cd-num">--</span>
-                            <span class="cd-label">HOURS</span>
-                        </div>
-                        <!-- MINUTES -->
-                        <div class="cd-box">
-                            <span id="cd-minutes" class="cd-num">--</span>
-                            <span class="cd-label">MINUTES</span>
-                        </div>
-                        <!-- SECONDS -->
-                        <div class="cd-box">
-                            <span id="cd-seconds" class="cd-num">--</span>
-                            <span class="cd-label">SECONDS</span>
-                        </div>
+            <!-- COUNTDOWN -->
+            <div class="cd-outer w-full mt-1 sm:mt-2">
+                <div id="countdown" class="cd-wrap">
+                    <div class="cd-box">
+                        <span id="cd-days" class="cd-num">--</span>
+                        <span class="cd-label">DAYS</span>
+                    </div>
+                    <div class="cd-box">
+                        <span id="cd-hours" class="cd-num">--</span>
+                        <span class="cd-label">HOURS</span>
+                    </div>
+                    <div class="cd-box">
+                        <span id="cd-minutes" class="cd-num">--</span>
+                        <span class="cd-label">MINUTES</span>
+                    </div>
+                    <div class="cd-box">
+                        <span id="cd-seconds" class="cd-num">--</span>
+                        <span class="cd-label">SECONDS</span>
                     </div>
                 </div>
-
-                <!-- NEW YEAR WISHING SECTION -->
-                <div class="hero-wish max-w-3xl mx-auto px-3 mt-2 sm:mt-3 mb-1">
-                    <p class="hero-wish-intro font-serif italic font-semibold tracking-wide mb-1 text-[#C7D9E8] drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)]">
-                        Celebrate New Beginnings With Us
-                    </p>
-                    <h2 class="hero-wish-title font-serif italic font-bold leading-snug tracking-wide mb-2 text-[#FFF9EF] drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
-                        A Year of <span class="text-[#E8C77D]">Joy</span>,
-                        <span class="text-white">Love</span> &
-                        <span class="text-[#E8C77D]">New Possibilities</span>
-                    </h2>
-                    <p class="hero-wish-body font-medium leading-snug tracking-wide text-[#FFFDF8] drop-shadow-[0_3px_9px_rgba(0,0,0,1)]">
-                        May 2027 bring you <span class="font-bold text-[#F0D9A8]">happiness</span>,
-                        <span class="font-bold text-white">good health</span>,
-                        <span class="font-bold text-[#F0D9A8]">endless success</span>, and beautiful
-                        memories to treasure with your loved ones.
-                    </p>
-                    <p class="hero-wish-thanks mt-2 font-medium tracking-wide text-[#FFFDF8] drop-shadow-[0_3px_9px_rgba(0,0,0,1)]">
-                        Thank you for being part of
-                        <span class="block mt-1 font-bold text-[#E8C77D] tracking-widest">
-                            Somadevi Angkor Hotel &amp; Spa.
-                        </span>
-                    </p>
-                </div>
-
             </div>
-        </header>
 
-        <!-- JAVASCRIPT FILES -->
-        <script src="js/main.js"></script>
-        <script src="js/fireworks.js"></script>
-        <script src="js/celebration.js"></script>
-        <script src="js/countdown.js"></script>
-        <script src="js/settings.js"></script>
-        <script src="js/settings-store.js"></script>
-        <script src="js/settings-button.js"></script>
+            <!-- NEW YEAR WISHING SECTION -->
+            <div class="hero-wish max-w-3xl mx-auto px-3 mt-2 sm:mt-3 mb-1">
+                <p class="hero-wish-intro font-serif italic font-semibold tracking-wide mb-1 text-[#C7D9E8] drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)]">
+                    Celebrate New Beginnings With Us
+                </p>
+                <h2 class="hero-wish-title font-serif italic font-bold leading-snug tracking-wide mb-2 text-[#FFF9EF] drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
+                    A Year of <span class="text-[#E8C77D]">Joy</span>,
+                    <span class="text-white">Love</span> &
+                    <span class="text-[#E8C77D]">New Possibilities</span>
+                </h2>
+                <p class="hero-wish-body font-medium leading-snug tracking-wide text-[#FFFDF8] drop-shadow-[0_3px_9px_rgba(0,0,0,1)]">
+                    May 2027 bring you <span class="font-bold text-[#F0D9A8]">happiness</span>,
+                    <span class="font-bold text-white">good health</span>,
+                    <span class="font-bold text-[#F0D9A8]">endless success</span>, and beautiful
+                    memories to treasure with your loved ones.
+                </p>
+                <p class="hero-wish-thanks mt-2 font-medium tracking-wide text-[#FFFDF8] drop-shadow-[0_3px_9px_rgba(0,0,0,1)]">
+                    Thank you for being part of
+                    <span class="block mt-1 font-bold text-[#E8C77D] tracking-widest">
+                        Somadevi Angkor Hotel &amp; Spa.
+                    </span>
+                </p>
+            </div>
 
-    </body>
+        </div>
+    </header>
+
+    <!-- JAVASCRIPT FILES -->
+    <script src="js/main.js"></script>
+    <script src="js/fireworks.js"></script>
+    <script src="js/celebration.js"></script>
+    <script src="js/countdown.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/settings-store.js"></script>
+    <script src="js/settings-button.js"></script>
+
+</body>
 </html>
