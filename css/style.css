@@ -24,7 +24,9 @@ body {
     max-height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* CHANGED: Align items to top slightly to move logo up */
+    justify-content: flex-start; 
+    padding-top: clamp(1rem, 3vh, 2rem); 
 }
 
 .hero-bg {
@@ -86,7 +88,7 @@ body {
 ======================================== */
 
 .hero-logo-img {
-    /* Bigger logo, but still scales down on short screens */
+    /* Big logo */
     height: clamp(120px, 18vh, 220px);
 }
 
@@ -387,6 +389,8 @@ body {
     .hero {
         min-height: auto;
         max-height: none;
+        justify-content: center; /* Center on mobile again */
+        padding-top: 2rem;
     }
     .hero-logo-img {
         height: clamp(100px, 18vw, 160px);
