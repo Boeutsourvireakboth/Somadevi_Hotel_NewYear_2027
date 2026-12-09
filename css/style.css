@@ -120,7 +120,7 @@ body {
 }
 
 .hero-kicker {
-    font-size: clamp(0.85rem, 1.6vw, 1.5rem);
+    font-size: clamp(1rem, 2.6vw, 1.8rem);
 }
 
 .hero-year {
@@ -471,7 +471,7 @@ body {
     /* Logo and text sizes follow screen height */
     .hero-logo-img   { height: clamp(90px, 17vh, 210px); }
     .hero-hotel-name { font-size: clamp(1.1rem, min(2.2vw, 3.6vh), 2.4rem); }
-    .hero-kicker     { font-size: clamp(0.85rem, min(1.5vw, 2.4vh), 1.5rem); }
+    .hero-kicker     { font-size: clamp(1.1rem, min(2.2vw, 3.6vh), 2.2rem); }
     .hero-year       { font-size: clamp(3rem, min(9vw, 15vh), 8rem); }
 
     /* Countdown boxes */
@@ -507,6 +507,45 @@ body {
     .hero-year       { font-size: clamp(2.6rem, 12vh, 4.5rem); }
     .cd-wrap .cd-box { min-height: 82px; }
     .hero-wish-title { margin-bottom: 0.35rem; }
+}
+
+/* ==========================================================
+   LARGE DESKTOP (1600px and up, e.g. 1920x1080)
+   Content is grouped closer together in the middle with a
+   controlled gap (no huge empty spaces), and fonts are bigger.
+   ========================================================== */
+
+@media (min-width: 1600px) {
+
+    .hero .hero-content {
+        justify-content: center;
+        gap: clamp(1rem, 3.2vh, 2.75rem);
+        max-width: 1400px;
+    }
+
+    .hero .hero-content > .hero-logo,
+    .hero .hero-content > .hero-heading,
+    .hero .hero-content > .hero-wish {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .hero-logo-img   { height: clamp(130px, 18vh, 240px); }
+    .hero-hotel-name { font-size: clamp(1.8rem, 2.1vw, 3rem); }
+    .hero-divider    { width: clamp(140px, 9vw, 220px); }
+    .hero-kicker     { font-size: clamp(1.8rem, 2.2vw, 3.2rem); }
+    .hero-year       { font-size: clamp(5rem, 13vh, 10rem); }
+
+    .cd-wrap { max-width: 1300px; }
+    .cd-wrap .cd-box   { min-height: clamp(120px, 18vh, 210px); }
+    .cd-wrap .cd-num   { font-size: clamp(3.5rem, 8.5vh, 6.5rem); }
+    .cd-wrap .cd-label { font-size: clamp(0.9rem, 1.1vw, 1.25rem); }
+
+    .hero .hero-content > .hero-wish { max-width: 60rem; }
+    .hero-wish-intro  { font-size: clamp(1.1rem, 1.4vw, 1.8rem); }
+    .hero-wish-title  { font-size: clamp(1.4rem, 2vw, 2.6rem); }
+    .hero-wish-body,
+    .hero-wish-thanks { font-size: clamp(1rem, 1.3vw, 1.6rem); }
 }
 
 /* ========================================
