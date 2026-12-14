@@ -43,7 +43,7 @@ function createCelebrationDOM() {
           '<span>HAPPY NEW YEAR</span>' +
           '<span class="wish-year">2027</span>' +
         '</h1>' +
-        '<p class="wish-text">May the New Year bring you happiness, success, prosperity, and unforgettable moments.</p>' +
+        '<p class="wish-text">A new year, a fresh beginning, and endless possibilities. Wishing you happiness and success in every step ahead.</p>' +
         '<p class="wish-hotel">Warmest Wishes From All of Us at Hotel Somadevi Angkor Resort &amp; Spa</p>' +
       '</div>' +
     '</div>';

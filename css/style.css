@@ -95,22 +95,37 @@ body {
 
 /* ========================================
    SIZING (Fluid using min(vw, vh))
-   This is the secret to fitting on both wide desktops 
-   and short laptops without overflowing.
 ======================================== */
 
 .hero-logo-img { height: clamp(60px, 13vh, 160px); }
 .hero-hotel-name { font-size: clamp(1rem, min(2.4vw, 3.5vh), 2.4rem); }
 .hero-divider { width: clamp(80px, 10vw, 150px); }
 
-/* CHANGED: Increased the size of "COUNTING DOWN TO" */
+/* "COUNTING DOWN TO" */
 .hero-kicker { font-size: clamp(1.1rem, min(2.4vw, 3.8vh), 2.2rem); }
 
 .hero-year { font-size: clamp(2.8rem, min(10vw, 15vh), 8rem); }
 
-.hero-wish-intro { font-size: clamp(0.75rem, min(1.5vw, 2.2vh), 1.3rem); }
-.hero-wish-title { font-size: clamp(0.85rem, min(1.8vw, 2.7vh), 1.6rem); }
-.hero-wish-body, .hero-wish-thanks { font-size: clamp(0.7rem, min(1.3vw, 2vh), 1.1rem); }
+/* ========================================
+   BOTTOM WISH TEXT – SIZE FIX
+======================================== */
+
+.hero-wish-intro {
+    font-size: clamp(0.9rem, min(1.8vw, 2.6vh), 1.4rem);
+    line-height: 1.35;
+}
+
+.hero-wish-title {
+    font-size: clamp(1rem, min(2.1vw, 3.1vh), 1.75rem);
+    line-height: 1.3;
+    margin: 0.15em 0;
+}
+
+.hero-wish-body,
+.hero-wish-thanks {
+    font-size: clamp(0.85rem, min(1.6vw, 2.4vh), 1.25rem);
+    line-height: 1.45;
+}
 
 /* ========================================
    COUNTDOWN WRAP
@@ -118,11 +133,16 @@ body {
 
 .cd-wrap {
     --ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* SOFT GOLD BORDER – change these two lines to re-color all borders */
+    --border-gold: #D9C189;                      /* soft champagne gold */
+    --border-gold-glow: rgba(217, 193, 137, 0.25);
+
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: clamp(10px, 2vw, 28px);
     width: 100%;
-    max-width: 1100px;
+    max-width: 1500px;
     margin: 0 auto;
     padding: 0.5vh clamp(12px, 3vw, 30px);
     box-sizing: border-box;
@@ -132,7 +152,7 @@ body {
     position: relative;
     overflow: hidden;
     width: 100%;
-    min-height: clamp(80px, 14vh, 160px);
+    min-height: clamp(135px, 24vh, 250px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -141,73 +161,91 @@ body {
     padding: 0.5vh clamp(0.5rem, 1.2vw, 1rem);
     box-sizing: border-box;
     border-radius: clamp(12px, 2vw, 22px);
-    border: 2px solid;
-    background-color: #A77B32;
-    box-shadow:
-        0 12px 25px rgba(0, 0, 0, 0.4),
-        inset 0 2px 8px rgba(255, 255, 255, 0.2),
-        inset 0 -8px 18px rgba(0, 0, 0, 0.2);
+    border: 2px solid transparent;
+    background: transparent;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
     transition: transform 0.35s var(--ease);
+}
+
+/* Force clear glass: no blur, no fill */
+.cd-wrap .cd-box,
+.cd-wrap .cd-box::before,
+.cd-wrap .cd-box::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.cd-wrap .cd-box {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
 }
 
 .cd-wrap .cd-box:hover {
     transform: translateY(-4px);
 }
 
+/* Remove inner border */
 .cd-wrap .cd-box::before {
-    content: "";
-    position: absolute;
-    inset: 7px;
-    border-radius: 12px;
-    pointer-events: none;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: none !important;
+    content: none !important;
 }
 
+/* Keep the top tab accent */
 .cd-wrap .cd-box::after {
     content: "";
     position: absolute;
     top: 0;
     left: 50%;
-    width: 50px;
-    height: 4px;
+    width: 44px;
+    height: 3px;
     transform: translateX(-50%);
     border-radius: 0 0 5px 5px;
 }
 
-.cd-wrap .cd-box:nth-child(1) { background-color: #A77B32; border-color: #F4D58D; }
-.cd-wrap .cd-box:nth-child(1)::after { background: #FFF0B9; }
-
-.cd-wrap .cd-box:nth-child(2) { background-color: #286B9E; border-color: #8ACBFF; }
-.cd-wrap .cd-box:nth-child(2)::after { background: #BDE2FF; }
-
-.cd-wrap .cd-box:nth-child(3) { background-color: #B96832; border-color: #FFC18C; }
-.cd-wrap .cd-box:nth-child(3)::after { background: #FFDBB8; }
-
-.cd-wrap .cd-box:nth-child(4) { background-color: #A34468; border-color: #FFAAC8; }
-.cd-wrap .cd-box:nth-child(4)::after { background: #FFD0E0; }
-
 /* ========================================
-   COUNTDOWN NUMBERS & LABELS
+   COUNTDOWN BOX BORDERS (SOFT GOLD)
 ======================================== */
 
+.cd-wrap .cd-box:nth-child(n) {
+    border: 1.5px solid var(--border-gold) !important;   /* thinner = softer */
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow:
+        0 12px 25px rgba(0, 0, 0, 0.4),
+        0 0 12px var(--border-gold-glow),               /* faint gold outer glow */
+        inset 0 0 8px rgba(217, 193, 137, 0.08);        /* very soft inner glow */
+}
+
+
+.cd-wrap .cd-box:nth-child(n)::after { background: var(--border-gold); opacity: 0.85; }
+
+/* ----------------------------------------
+   NUMBER TEXT (Solid White) – unchanged
+---------------------------------------- */
 .cd-wrap .cd-num {
     position: relative;
     z-index: 1;
     display: block;
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 700;
-    font-size: clamp(2.2rem, min(5vw, 8.5vh), 4.5rem);
+    font-size: clamp(2.6rem, min(5.8vw, 10vh), 5.4rem);
     line-height: 1;
     margin: 0;
     font-variant-numeric: lining-nums tabular-nums;
     white-space: nowrap;
-    background: linear-gradient(180deg, #FFFFFF 0%, #F0E7D5 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    color: #FFFFFF !important; /* Pure white */
+    -webkit-text-fill-color: #FFFFFF !important;
+    background: none !important;
+    filter:
+        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8))
+        drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
 }
 
+/* ----------------------------------------
+   LABEL TEXT COLOR (White) – unchanged
+---------------------------------------- */
 .cd-wrap .cd-label {
     position: relative;
     z-index: 1;
@@ -218,8 +256,8 @@ body {
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #FFFFFF;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    color: #FFFFFF !important; /* Pure white */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
 .cd-wrap .cd-label::before {
@@ -228,7 +266,8 @@ body {
     width: 24px;
     height: 2px;
     margin: 0 auto 0.3rem;
-    background: rgba(255, 255, 255, 0.5);
+    background: #FFFFFF;
+    opacity: 0.7;
 }
 
 /* ========================================
@@ -264,7 +303,7 @@ body {
 
 .cd-wrap.is-final .cd-box:nth-child(4) {
     grid-column: 4;
-    min-height: clamp(120px, 20vh, 200px);
+    min-height: clamp(140px, 23vh, 230px);
     padding: 1rem;
 }
 
@@ -294,16 +333,18 @@ body {
         gap: 20px;
         padding: 1rem;
     }
-    .cd-wrap .cd-box { min-height: 130px; }
+    .cd-wrap .cd-box { min-height: 195px; }
     .cd-wrap .cd-num { font-size: clamp(3rem, 12vw, 4.5rem); }
     .cd-wrap .cd-label { font-size: clamp(0.7rem, 3vw, 0.9rem); }
-    
+
     .hero-hotel-name { font-size: 1.4rem; }
-    .hero-kicker { font-size: 1.2rem; } /* Increased mobile size slightly too */
+    .hero-kicker { font-size: 1.2rem; }
     .hero-year { font-size: 4rem; }
-    .hero-wish-intro { font-size: 1rem; }
-    .hero-wish-title { font-size: 1.1rem; }
-    .hero-wish-body, .hero-wish-thanks { font-size: 0.9rem; }
+
+    /* Bottom wish text – mobile sizes bumped up so nothing is cut */
+    .hero-wish-intro { font-size: 1rem; line-height: 1.4; }
+    .hero-wish-title { font-size: 1.15rem; line-height: 1.35; }
+    .hero-wish-body, .hero-wish-thanks { font-size: 0.95rem; line-height: 1.5; }
 }
 
 /* ==========================================================
